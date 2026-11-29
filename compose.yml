@@ -1,0 +1,46 @@
+name: iptv-guest
+
+services:
+  iptv-guest-api:
+    image: iptv-guest-api
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    restart: always
+    init: true
+    env_file:
+      - path: ./server/.env
+        required: false
+    environment:
+      HOST: 0.0.0.0
+      PORT: "3001"
+      TZ: Europe/Madrid
+    volumes:
+      - ./server/var:/app/server/var
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3001/api/health').then(response => process.exit(response.ok ? 0 : 1), () => process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  iptv-guest-web:
+    image: iptv-guest-web
+    build:
+      context: .
+      dockerfile: client/Dockerfile
+    restart: always
+    depends_on:
+      iptv-guest-api:
+        condition: service_healthy
+    networks:
+      - default
+      - proxy
+
+networks:
+  proxy:
+    external: true

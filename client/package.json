@@ -1,0 +1,29 @@
+{
+  "name": "@iptv-guest/client",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "rsbuild dev",
+    "build": "rsbuild build",
+    "preview": "rsbuild preview",
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "@jcca/share_components": "3.1.4",
+    "@jcca/shared_things": "2.2.2",
+    "pinia": "4.1.0",
+    "vue": "3.5.46",
+    "vue-i18n": "11.4.24",
+    "vue-responsiveness": "0.3.1",
+    "vue-router": "5.5.3"
+  },
+  "devDependencies": {
+    "@rsbuild/core": "2.3.5",
+    "@rsbuild/plugin-vue": "2.0.1",
+    "@types/node": "^24.0.0",
+    "@vue/tsconfig": "0.9.1",
+    "typescript": "6.0.3",
+    "vue-tsc": "3.3.14"
+  }
+}

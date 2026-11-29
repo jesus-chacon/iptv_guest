@@ -1,0 +1,30 @@
+{
+  "name": "@iptv-guest/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "iptv:import": "tsx src/Scripts/ImportIptv.ts",
+    "test:iptv": "tsx --test tests/ImportIptv.test.ts",
+    "test:downloads": "tsx --test tests/Downloads.test.ts",
+    "test:cast": "tsx --test tests/Cast.test.ts"
+  },
+  "dependencies": {
+    "@jcca/shared_things": "2.2.2",
+    "dotenv": "18.0.10",
+    "express": "5.3.0",
+    "pino": "10.4.0",
+    "pino-http": "11.0.0",
+    "pino-pretty": "13.2.0"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.6",
+    "@types/node": "^26.6.11",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3"
+  }
+}

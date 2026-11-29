@@ -1,0 +1,21 @@
+{
+  "name": "iptv-guest",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm -r --parallel run dev",
+    "build": "pnpm -r run build",
+    "typecheck": "pnpm -r run typecheck",
+    "lint": "oxlint -D correctness client/src client/rsbuild.config.ts server/src server/tests",
+    "format": "oxfmt client/src client/rsbuild.config.ts server/src server/tests",
+    "format:check": "oxfmt --check client/src client/rsbuild.config.ts server/src server/tests"
+  },
+  "devDependencies": {
+    "oxfmt": "0.80.0",
+    "oxlint": "1.95.0"
+  },
+  "engines": {
+    "node": ">=24.15.0 <25"
+  },
+  "packageManager": "pnpm@12.23.0"
+}

@@ -1,0 +1,10 @@
+.git
+.agents
+.codex
+**/node_modules
+**/dist
+**/*.tsbuildinfo
+**/.env
+**/.env.*
+**/.DS_Store
+server/var
