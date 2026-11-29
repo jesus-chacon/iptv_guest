@@ -1,11 +1,12 @@
 name: iptv-guest
 
 services:
-  iptv-guest-api:
+  api:
     image: iptv-guest-api
     build:
       context: .
       dockerfile: server/Dockerfile
+      network: host
     restart: always
     init: true
     env_file:
@@ -17,6 +18,7 @@ services:
       TZ: Europe/Madrid
     volumes:
       - ./server/var:/app/server/var
+      - /mnt/Share/iptv:/app/server/var/content
     healthcheck:
       test:
         - CMD
@@ -27,19 +29,28 @@ services:
       timeout: 5s
       retries: 3
       start_period: 10s
+    networks:
+      default:
+        aliases:
+          - iptv-guest-api
 
-  iptv-guest-web:
+  web:
     image: iptv-guest-web
     build:
       context: .
       dockerfile: client/Dockerfile
+      network: host
     restart: always
+    ports:
+      - 8001:80
     depends_on:
-      iptv-guest-api:
+      api:
         condition: service_healthy
     networks:
-      - default
-      - proxy
+      default: {}
+      proxy:
+        aliases:
+          - iptv-guest-web
 
 networks:
   proxy:
