@@ -48,17 +48,28 @@ export const createCastRouter = (cast: ReturnType<typeof createCastPreparation>,
   router.post("/downloads/:id/cast", async ({ params: { id }, query }, response) => {
     validateDownload(id);
 
-    const result = await cast.prepare(id, readTrack(query.audio), readTrack(query.bitmap));
+    const browser = query.target === "browser";
+    const result = await cast.prepare(
+      id,
+      readTrack(query.audio),
+      readTrack(query.bitmap),
+      browser && query.original === "1"
+    );
 
     response
       .set("Cache-Control", "no-store")
       .status(result.status === "preparing" ? 202 : 200)
-      .json(addPlaybackOrigin(result));
+      .json(browser ? result : addPlaybackOrigin(result));
   });
 
-  router.get("/downloads/:id/cast/:key", async ({ params: { id, key } }, response) => {
+  router.get("/downloads/:id/cast/:key", async ({ params: { id, key }, query }, response) => {
     validateDownload(id, key);
-    response.set("Cache-Control", "no-store").json(addPlaybackOrigin(await cast.status(id, key)));
+
+    const result = await cast.status(id, key);
+
+    response
+      .set("Cache-Control", "no-store")
+      .json(query.target === "browser" ? result : addPlaybackOrigin(result));
   });
 
   router.all(ASSET_PATH, async ({ method, params: { id, key, file } }, response, next) => {

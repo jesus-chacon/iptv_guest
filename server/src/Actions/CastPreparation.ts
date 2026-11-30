@@ -10,6 +10,7 @@ import {
   castInputArguments,
   castVideoArguments,
   inspectCastMedia,
+  publicMediaTracks,
   runCastFfmpeg,
 } from "../Integrations/CastMedia.js";
 
@@ -39,8 +40,7 @@ export class CastRequestError extends Error {
 
 const errorCode = (error: unknown) => (error as NodeJS.ErrnoException | undefined)?.code;
 const toolMissing = (error: unknown) =>
-  errorCode(error) === "ENOENT" &&
-  (error as NodeJS.ErrnoException).syscall?.startsWith("spawn ");
+  errorCode(error) === "ENOENT" && (error as NodeJS.ErrnoException).syscall?.startsWith("spawn ");
 
 const remember = <T>(recent: Map<string, T>, key: string, value: T) => {
   recent.set(key, value);
@@ -106,10 +106,7 @@ export const createCastPreparation = (
   const tracks = async (id: string): Promise<CastTracks> => {
     const { media } = await inspect(id);
 
-    return {
-      audio: media.audio.map(({ id, language, title, isDefault }) => ({ id, language, title, isDefault })),
-      subtitles: media.subtitles,
-    };
+    return publicMediaTracks(media);
   };
 
   const readVariant = async (id: string, key: string): Promise<CachedVariant | null> => {
@@ -128,17 +125,12 @@ export const createCastPreparation = (
     media: Media,
     audio: Media["audio"][number] | undefined,
     bitmapId: number | null,
+    original: boolean,
     job: Pending
   ) => {
     const root = join(cache, id);
     const variant = join(root, job.key);
     const url = `/api/downloads/${id}/cast/${job.key}`;
-    const original =
-      media.isMp4 &&
-      media.singleVideo &&
-      media.copyVideo &&
-      (media.audio.length === 0 || (media.audio.length === 1 && audio?.canCopy === true)) &&
-      bitmapId === null;
     const textTracks = bitmapId === null ? media.subtitles.filter((track) => track.mode === "text") : [];
     const subtitles = textTracks.map(({ id, title, language, isDefault }) => ({
       id,
@@ -194,12 +186,13 @@ export const createCastPreparation = (
   const prepare = async (
     id: string,
     audioId: number | null,
-    bitmapId: number | null
+    bitmapId: number | null,
+    preferOriginal = false
   ): Promise<CastPreparation> => {
     const { source, media, revision } = await inspect(id);
     const audio =
       audioId === null
-        ? media.audio.find((track) => track.isDefault) ?? media.audio[0]
+        ? (media.audio.find((track) => track.isDefault) ?? media.audio[0])
         : media.audio.find((track) => track.id === audioId);
 
     if (audioId !== null && !audio) throw new CastRequestError(422, "cast_invalid_track");
@@ -209,9 +202,19 @@ export const createCastPreparation = (
       throw new CastRequestError(422, "cast_invalid_track");
     }
 
-    const key = createHash("sha256")
-      .update(JSON.stringify([CACHE_VERSION, revision, audio?.id ?? null, bitmapId]))
-      .digest("hex");
+    const canUseOriginal =
+      media.isMp4 &&
+      media.singleVideo &&
+      media.audio.length <= 1 &&
+      bitmapId === null &&
+      (!audio || audio.canCopy);
+    const castOriginal = canUseOriginal && media.copyVideo;
+    const original = castOriginal || (canUseOriginal && preferOriginal);
+    const selection = [CACHE_VERSION, revision, audio?.id ?? null, bitmapId];
+
+    if (original && !castOriginal) selection.push("original");
+
+    const key = createHash("sha256").update(JSON.stringify(selection)).digest("hex");
     const entry = `${id}/${key}`;
     const ready = await readVariant(id, key);
 
@@ -230,14 +233,11 @@ export const createCastPreparation = (
       .then(() => {
         signal.throwIfAborted();
 
-        return materialize(id, source.path, media, audio, bitmapId, job);
+        return materialize(id, source.path, media, audio, bitmapId, original, job);
       })
       .catch((error: unknown) => {
         remember(failures, entry, toolMissing(error) ? "cast_tools_unavailable" : "cast_prepare_failed");
-        logger.warn(
-          { downloadId: id, event: "cast_prepare_failed" },
-          "Falló la preparación para Chromecast"
-        );
+        logger.warn({ downloadId: id, event: "cast_prepare_failed" }, "Falló la preparación del vídeo");
       })
       .finally(() => {
         pending.delete(entry);

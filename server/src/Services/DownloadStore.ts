@@ -128,7 +128,12 @@ const initializeDownloads = (database: DatabaseSync) => {
 const safeName = (title: string | null, fallback: string) => {
   const cleaned = (title ?? "").replace(/[<>:"/\\|?*\p{C}]/gu, "_").trim();
 
-  return Array.from(cleaned).slice(0, 45).join("").replace(/^[. ]+|[. ]+$/g, "") || fallback;
+  return (
+    Array.from(cleaned)
+      .slice(0, 45)
+      .join("")
+      .replace(/^[. ]+|[. ]+$/g, "") || fallback
+  );
 };
 
 const numberLabel = (number: number) => String(number).padStart(2, "0");
@@ -244,9 +249,9 @@ export const createDownloadStore = (database: DatabaseSync) => {
   };
 
   const getById = (id: string) =>
-    database
-      .prepare(`SELECT ${COLUMNS} FROM iptv_downloads WHERE id = ?`)
-      .get(id) as unknown as DownloadRow | undefined;
+    database.prepare(`SELECT ${COLUMNS} FROM iptv_downloads WHERE id = ?`).get(id) as unknown as
+      | DownloadRow
+      | undefined;
 
   const listSeason = (seriesId: string, season: number) => {
     if (!hasCatalog()) return [];
@@ -263,7 +268,9 @@ export const createDownloadStore = (database: DatabaseSync) => {
 
   const getCompleted = (id: string) =>
     database
-      .prepare("SELECT relative_path AS relativePath FROM iptv_downloads WHERE id = ? AND status = 'completed'")
+      .prepare(
+        "SELECT relative_path AS relativePath FROM iptv_downloads WHERE id = ? AND status = 'completed'"
+      )
       .get(id) as { relativePath: string } | undefined;
 
   const requeue = (id: string) => {
@@ -296,18 +303,16 @@ export const createDownloadStore = (database: DatabaseSync) => {
 
     if (!hasCatalog()) return "media_not_found";
 
-    const file = (
-      target.kind === "movie"
-        ? database.prepare("SELECT title, extension FROM iptv_movies WHERE provider_id = ?").get(target.itemId)
-        : database
-            .prepare(`
+    const file = (target.kind === "movie"
+      ? database.prepare("SELECT title, extension FROM iptv_movies WHERE provider_id = ?").get(target.itemId)
+      : database
+          .prepare(`
               SELECT e.title, e.extension, s.title AS seriesTitle,
                 e.season_number AS season, e.episode_number AS episode
               FROM iptv_episodes AS e JOIN iptv_series AS s ON s.provider_id = e.series_id
               WHERE e.series_id = ? AND e.provider_id = ?
             `)
-            .get(target.seriesId, target.itemId)
-    ) as unknown as CatalogFile | undefined;
+          .get(target.seriesId, target.itemId)) as unknown as CatalogFile | undefined;
 
     if (!file) return "media_not_found";
 

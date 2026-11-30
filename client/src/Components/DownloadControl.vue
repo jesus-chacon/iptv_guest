@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import { Button } from "@jcca/share_components/core";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { DownloadJob, DownloadSubmission } from "../Definitions/Downloads";
 
+import BrowserPlaybackControl from "./BrowserPlaybackControl.vue";
 import CastControl from "./CastControl.vue";
 import DownloadProgress from "./DownloadProgress.vue";
 import DownloadVlcLink from "./DownloadVlcLink.vue";
@@ -15,6 +17,8 @@ const props = defineProps<{
   job?: DownloadJob;
   submission?: DownloadSubmission;
   stacked?: boolean;
+  previewPath?: string;
+  extension?: string | null;
 }>();
 
 const emit = defineEmits<{ enqueue: [] }>();
@@ -37,6 +41,10 @@ const actionTitle = computed(() => {
 
   return failure.value ? "downloads.retryTitle" : "downloads.downloadTitle";
 });
+const showDownloadAction = computed(
+  () => !props.job?.fileUrl && props.job?.status !== "queued" && props.job?.status !== "downloading"
+);
+const canEnqueue = computed(() => showDownloadAction.value && props.submission !== "requesting");
 </script>
 
 <template>
@@ -46,6 +54,13 @@ const actionTitle = computed(() => {
 
       <DownloadVlcLink class="download__vlc" :fileUrl="job.fileUrl" :stacked="stacked">
         <template #actions>
+          <BrowserPlaybackControl
+            :key="`browser-${job.id}`"
+            :downloadId="job.id"
+            :extension="job.extension"
+            :title="title"
+          />
+
           <CastControl
             v-if="job.extension === 'mp4' || job.extension === 'mkv'"
             :key="job.id"
@@ -66,22 +81,37 @@ const actionTitle = computed(() => {
       <DownloadProgress :job="job" :label="t('downloads.progressTitle', { title })" />
     </div>
 
-    <template v-else>
-      <button
-        type="button"
-        class="catalog-button"
+    <div v-if="showDownloadAction || previewPath" class="download__actions">
+      <Button
+        v-if="showDownloadAction"
+        class="app-button"
+        variant="outlined"
+        color="default"
+        size="small"
         :aria-label="t(actionTitle, { title })"
-        :disabled="submission === 'requesting'"
+        :disabled="!canEnqueue"
         @click="emit('enqueue')"
       >
         {{ t(actionLabel) }}
-      </button>
+      </Button>
 
-      <p v-if="failure && submission !== 'requesting'" class="download__status" role="alert">
+      <BrowserPlaybackControl
+        v-if="previewPath"
+        :previewPath="previewPath"
+        :extension="extension ?? null"
+        :title="title"
+        :canDownload="canEnqueue"
+        :hideTrigger="Boolean(job?.fileUrl)"
+        @download="emit('enqueue')"
+      />
+    </div>
+
+    <template v-if="canEnqueue">
+      <p v-if="failure" class="download__status" role="alert">
         {{ t(failure) }}
       </p>
 
-      <p v-else-if="job?.status === 'cancelled' && submission !== 'requesting'" class="download__status">
+      <p v-else-if="job?.status === 'cancelled'" class="download__status">
         {{ t("downloads.result.cancelled") }}
       </p>
     </template>
@@ -114,6 +144,13 @@ const actionTitle = computed(() => {
   max-width: 20rem;
 }
 
+.download__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 .download--stacked .download__ready {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -133,7 +170,8 @@ const actionTitle = computed(() => {
   color: var(--accent-text);
 }
 
-button + .download__status {
+.download__actions + .download__status,
+:is(.download__active, .download__status) + .download__actions:has(> button) {
   margin-top: 0.35rem;
 }
 </style>

@@ -11,7 +11,8 @@
     "iptv:import": "tsx src/Scripts/ImportIptv.ts",
     "test:iptv": "tsx --test tests/ImportIptv.test.ts",
     "test:downloads": "tsx --test tests/Downloads.test.ts",
-    "test:cast": "tsx --test tests/Cast.test.ts"
+    "test:cast": "tsx --test tests/Cast.test.ts",
+    "test:preview": "tsx --test tests/Preview.test.ts"
   },
   "dependencies": {
     "@jcca/shared_things": "2.2.2",

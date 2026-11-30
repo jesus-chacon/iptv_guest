@@ -60,6 +60,108 @@ select {
   outline-offset: 3px;
 }
 
+.select.app-select,
+.textfield.app-text-field {
+  --input-bg: var(--surface-raised);
+  --input-border-color: color-mix(in srgb, var(--muted) 42%, var(--line));
+  --input-border-focus-color: var(--accent);
+  --input-border-radius: 0.65rem;
+  --input-color: var(--text);
+  --input-font-height: 1.3;
+  --input-font-size: 1rem;
+  --input-padding-x: 0.9rem;
+
+  min-width: 0;
+}
+
+.select.app-select {
+  --input-height: 3rem;
+  --grey-dark: var(--input-border-color);
+  --space-10: 2.3rem;
+}
+
+.textfield.app-text-field {
+  --input-height: 2.5rem;
+  --input-font-size: 0.9rem;
+  --input-padding-y: 0.4rem;
+  --grey-darker: var(--muted);
+  --grey-light: var(--muted);
+}
+
+.textfield.app-text-field .field__control:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.textfield.app-text-field .field__input::placeholder {
+  opacity: 1;
+}
+
+.select.app-select.select--compact {
+  --input-font-size: 0.88rem;
+  --input-height-compact: 2.5rem;
+  --input-padding-x: 0.65rem;
+  --space-10: 2rem;
+}
+
+.select.app-select .select__label {
+  margin: 0 0 0.45rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.select.app-select .select__button:enabled:hover {
+  border-color: var(--accent);
+}
+
+.select.app-select .select__button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.select.app-select .select__button-label {
+  min-width: 0;
+  overflow: hidden;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.select.app-select .select__icon {
+  right: 0.75rem;
+  color: var(--muted);
+  font: inherit;
+}
+
+.select.app-select .select__menu {
+  max-height: min(15rem, 50dvh);
+  padding: 0.25rem;
+  margin: 0.35rem 0 0;
+  background: var(--surface-raised);
+  color: var(--text);
+  list-style: none;
+}
+
+.select.app-select .select__option {
+  min-height: 2.5rem;
+  padding: 0.45rem 0.6rem;
+  gap: 0.5rem;
+  font-size: var(--input-font-size);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.select.app-select .select__option--selected {
+  color: var(--accent-text);
+}
+
+.select.app-select .select__option:is(:hover, .select__option--highlighted) {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
 .catalog-notice {
   padding: 1.35rem;
   margin: 0;
@@ -73,57 +175,70 @@ select {
   margin: 0 0 0.8rem;
 }
 
-.catalog-button {
-  min-height: 2.35rem;
-  padding: 0.4rem 0.8rem;
-  border: 1px solid var(--line);
-  border-radius: 0.55rem;
-  background: var(--surface);
-  color: var(--text);
-  font-size: 0.86rem;
-  cursor: pointer;
-}
+.button.app-button {
+  --button-radius: 0.55rem;
+  --button-font-size: 0.86rem;
+  --button-line-height: 1.3;
+  --button-padding-x: 0.8rem;
+  --button-padding-y: 0.4rem;
 
-.catalog-button:hover:enabled {
-  border-color: var(--accent);
-}
-
-.catalog-button:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.catalog-button.catalog-button--action {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   min-height: 2.5rem;
-  max-width: 100%;
-  padding: 0.45rem 0.8rem;
-  border: 1px solid color-mix(in srgb, var(--muted) 60%, var(--line));
-  border-radius: 0.55rem;
-  background: var(--surface-raised);
-  color: var(--text);
-  font-size: 0.86rem;
+  height: auto;
   font-weight: 650;
-  line-height: 1.3;
   text-align: center;
-  text-decoration: none;
+  overflow-wrap: anywhere;
 }
 
-.catalog-button.catalog-button--action:not(:disabled):hover {
+.button.app-button.button--color-primary {
+  --button-base-color: var(--accent);
+  --button-bg: var(--accent);
+  --button-bg-hover: var(--accent-text);
+  --button-bg-active: var(--accent-text);
+  --button-text: var(--accent-ink);
+  --button-border-color: var(--accent);
+}
+
+.button.app-button.button--color-default {
+  --button-base-color: var(--text);
+  --button-bg: var(--surface-raised);
+  --button-bg-hover: var(--accent-soft);
+  --button-bg-active: var(--accent-soft);
+  --button-text: var(--text);
+  --button-border-color: color-mix(in srgb, var(--muted) 60%, var(--line));
+}
+
+.button.app-button.button--color-error {
+  --button-base-color: var(--danger-text);
+}
+
+.button.app-button.button--variant-text {
+  --button-bg: transparent;
+  --button-bg-hover: var(--surface-raised);
+  --button-bg-active: var(--surface-raised);
+  --button-text: var(--muted);
+  --button-border-color: transparent;
+}
+
+.button.app-button :is(.button__content, .button__label) {
+  min-width: 0;
+}
+
+.button.app-button.button--variant-outlined:not(.button--disabled):hover {
   border-color: var(--accent);
-  background: var(--accent-soft);
 }
 
-.catalog-button.catalog-button--primary {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--accent-ink);
+.button.app-button.button--color-error:not(.button--disabled):hover {
+  border-color: var(--danger-text);
 }
 
-.catalog-button.catalog-button--primary:not(:disabled):hover {
-  background: var(--accent-text);
+.button.app-button.button--disabled:is(:hover, :active) {
+  border-color: var(--button-border-color);
+  background-color: var(--button-bg);
+}
+
+.button.app-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .download-bar {
@@ -153,7 +268,9 @@ select {
   background: var(--accent);
 }
 
-.sr-only {
+.sr-only,
+.select.app-select.select--compact .select__label,
+.textfield.app-text-field--hidden-label .field__label {
   position: absolute;
   width: 1px;
   height: 1px;

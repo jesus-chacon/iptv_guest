@@ -82,8 +82,9 @@ const requiredId = (value: unknown, action: XtreamAction): string => {
   return id;
 };
 
-const byId = <T extends { id: string }>(entries: T[]): T[] =>
-  [...new Map(entries.map((entry) => [entry.id, entry] as const)).values()];
+const byId = <T extends { id: string }>(entries: T[]): T[] => [
+  ...new Map(entries.map((entry) => [entry.id, entry] as const)).values(),
+];
 
 const requiredTitle = (value: string | null, action: XtreamAction): string => {
   if (!value) {
@@ -315,7 +316,7 @@ export const downloadXtreamCatalog = async (
     const titles = byId(
       readRows(seriesList, "get_series").map((row) => readTitle(row, source, "get_series"))
     );
-    const series: CatalogSeries[] = new Array(titles.length);
+    const series: CatalogSeries[] = [];
     let nextIndex = 0;
     let completed = 0;
 

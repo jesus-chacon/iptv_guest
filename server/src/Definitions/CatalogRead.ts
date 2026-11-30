@@ -57,6 +57,7 @@ export interface CatalogEpisodeSummary {
   id: string;
   number: number | null;
   title: string | null;
+  extension: string | null;
   plot: string | null;
   durationMinutes: number | null;
 }

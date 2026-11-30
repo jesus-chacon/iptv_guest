@@ -1,10 +1,12 @@
 <script setup lang="ts">
+import { Button, Select } from "@jcca/share_components/core";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 
 import type { CatalogFilter, CatalogKind, CatalogPage, CatalogSort } from "../Definitions/Catalog";
 
+import AppTextField from "../Components/AppTextField.vue";
 import CatalogLanguage from "../Components/CatalogLanguage.vue";
 import CatalogPoster from "../Components/CatalogPoster.vue";
 import DownloadsLink from "../Components/DownloadsLink.vue";
@@ -14,12 +16,13 @@ import { catalogPageUrl } from "../Services/Catalog";
 const KINDS: CatalogKind[] = ["movies", "series"];
 const SORTS: CatalogSort[] = ["az", "recent", "rating"];
 const SEARCH_DELAY_MS = 250;
+const SEARCH_MAX_LENGTH = 150;
 
 const route = useRoute();
 const router = useRouter();
 const { t, locale } = useI18n({ useScope: "global" });
 
-const searchText = ref(typeof route.query.q === "string" ? route.query.q.slice(0, 150) : "");
+const searchText = ref(typeof route.query.q === "string" ? route.query.q.slice(0, SEARCH_MAX_LENGTH) : "");
 let searchTimer: ReturnType<typeof setTimeout> | undefined;
 
 const filter = computed<CatalogFilter>(() => {
@@ -28,7 +31,7 @@ const filter = computed<CatalogFilter>(() => {
 
   return {
     kind: tab === "series" ? "series" : "movies",
-    search: typeof q === "string" ? q.slice(0, 150).trim() : "",
+    search: typeof q === "string" ? q.slice(0, SEARCH_MAX_LENGTH).trim() : "",
     category: typeof category === "string" && /^[1-9]\d*$/.test(category) ? category : null,
     sort: sort === "recent" || sort === "rating" ? sort : "az",
     page: Number.isSafeInteger(pageNumber) && pageNumber > 0 ? pageNumber : 1,
@@ -49,11 +52,13 @@ const cards = computed(() => {
 const pageCount = computed(() => (data.value ? Math.ceil(data.value.total / data.value.pageSize) : 0));
 const currentPage = computed(() => data.value?.page ?? 1);
 const numbers = computed(() => new Intl.NumberFormat(locale.value));
+const sortOptions = computed(() => SORTS.map((value) => ({ value, label: t(`catalog.sorts.${value}`) })));
 
 const navigate = (changes: Partial<CatalogFilter>, replace = false) => {
   clearTimeout(searchTimer);
 
-  const next = { ...filter.value, page: 1, search: searchText.value.trim().slice(0, 150), ...changes };
+  const search = searchText.value.trim().slice(0, SEARCH_MAX_LENGTH);
+  const next = { ...filter.value, page: 1, search, ...changes };
   const query = {
     tab: next.kind,
     q: next.search || undefined,
@@ -66,15 +71,14 @@ const navigate = (changes: Partial<CatalogFilter>, replace = false) => {
   void (replace ? router.replace(location) : router.push(location));
 };
 
-const scheduleSearch = () => {
+const changeSearch = (value: string) => {
+  searchText.value = value;
   clearTimeout(searchTimer);
   searchTimer = setTimeout(() => navigate({}, true), SEARCH_DELAY_MS);
 };
 
-const changeSort = (event: Event) => {
-  const value = (event.target as HTMLSelectElement).value;
-
-  if (value === "az" || value === "recent" || value === "rating") navigate({ sort: value });
+const changeSort = (sort: CatalogSort) => {
+  if (sort !== filter.value.sort) navigate({ sort });
 };
 
 const changePage = (page: number) => {
@@ -102,29 +106,32 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
         </RouterLink>
 
         <nav class="catalog__tabs" :aria-label="t('catalog.sections')">
-          <button
+          <Button
             v-for="kind in KINDS"
             :key="kind"
-            type="button"
-            class="catalog__tab"
+            class="app-button catalog__tab"
+            :variant="filter.kind === kind ? 'flat' : 'text'"
+            :color="filter.kind === kind ? 'primary' : 'default'"
+            size="small"
             :aria-pressed="filter.kind === kind"
             @click="navigate({ kind, category: null })"
           >
             {{ t(`catalog.${kind}`) }}
             <span v-if="data" class="catalog__tab-count">{{ numbers.format(data.counts[kind]) }}</span>
-          </button>
+          </Button>
 
           <DownloadsLink />
         </nav>
 
         <form class="catalog__search" role="search" @submit.prevent="navigate({}, true)">
-          <input
-            v-model="searchText"
+          <AppTextField
+            :modelValue="searchText"
             type="search"
-            maxlength="150"
-            :aria-label="t('catalog.search')"
+            :maxLength="SEARCH_MAX_LENGTH"
+            :label="t('catalog.search')"
             :placeholder="t('catalog.searchPlaceholder')"
-            @input="scheduleSearch"
+            hideLabel
+            @update:modelValue="changeSearch"
           />
         </form>
 
@@ -138,9 +145,12 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
 
         <ul class="catalog__category-list">
           <li>
-            <button
-              type="button"
-              class="catalog__category"
+            <Button
+              class="app-button catalog__category"
+              variant="text"
+              color="default"
+              size="small"
+              fullWidth
               :aria-pressed="filter.category === null"
               @click="navigate({ category: null })"
             >
@@ -149,20 +159,23 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
               <span v-if="data" class="catalog__category-count">
                 {{ numbers.format(data.counts[filter.kind]) }}
               </span>
-            </button>
+            </Button>
           </li>
 
           <li v-for="category in categories" :key="category.id">
-            <button
-              type="button"
-              class="catalog__category"
+            <Button
+              class="app-button catalog__category"
+              variant="text"
+              color="default"
+              size="small"
+              fullWidth
               :aria-pressed="filter.category === category.id"
               @click="navigate({ category: category.id })"
             >
               <span>{{ category.name }}</span>
 
               <span class="catalog__category-count">{{ numbers.format(category.count) }}</span>
-            </button>
+            </Button>
           </li>
         </ul>
       </aside>
@@ -182,22 +195,23 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
             </template>
           </p>
 
-          <select
-            class="catalog__sort"
-            :value="filter.sort"
-            :aria-label="t('catalog.sort')"
+          <Select
+            class="app-select catalog__sort"
+            density="compact"
+            :modelValue="filter.sort"
+            :label="t('catalog.sort')"
+            :options="sortOptions"
+            :gutterBottom="false"
             @change="changeSort"
-          >
-            <option v-for="sort in SORTS" :key="sort" :value="sort">
-              {{ t(`catalog.sorts.${sort}`) }}
-            </option>
-          </select>
+          />
         </div>
 
         <div v-if="state === 'error' || state === 'notFound'" class="catalog-notice" role="alert">
           <p>{{ t("catalog.loadError") }}</p>
 
-          <button type="button" class="catalog-button" @click="retry">{{ t("catalog.retry") }}</button>
+          <Button class="app-button" variant="outlined" color="default" size="small" @click="retry">
+            {{ t("catalog.retry") }}
+          </Button>
         </div>
 
         <ul v-else-if="state === 'loading'" class="catalog__grid" aria-hidden="true">
@@ -232,25 +246,29 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
           class="catalog__pagination"
           :aria-label="t('catalog.pagination')"
         >
-          <button
-            type="button"
-            class="catalog-button"
+          <Button
+            class="app-button"
+            variant="outlined"
+            color="default"
+            size="small"
             :disabled="currentPage <= 1"
             @click="changePage(currentPage - 1)"
           >
             {{ t("catalog.previous") }}
-          </button>
+          </Button>
 
           <span>{{ t("catalog.page", { page: currentPage, total: pageCount }) }}</span>
 
-          <button
-            type="button"
-            class="catalog-button"
+          <Button
+            class="app-button"
+            variant="outlined"
+            color="default"
+            size="small"
             :disabled="currentPage >= pageCount"
             @click="changePage(currentPage + 1)"
           >
             {{ t("catalog.next") }}
-          </button>
+          </Button>
         </nav>
       </section>
     </main>
@@ -324,24 +342,9 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
   background: var(--surface);
 }
 
-.catalog__tab {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
+.button.catalog__tab {
   min-height: 2.1rem;
-  padding: 0.35rem 0.75rem;
-  border: 0;
-  border-radius: 0.5rem;
-  background: transparent;
-  color: var(--muted);
-  font-weight: 650;
   white-space: nowrap;
-  cursor: pointer;
-}
-
-.catalog__tab[aria-pressed="true"] {
-  background: var(--accent);
-  color: var(--accent-ink);
 }
 
 .catalog__tab-count {
@@ -360,6 +363,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
   position: absolute;
   top: 0.82rem;
   left: 0.8rem;
+  z-index: 1;
   width: 0.64rem;
   height: 0.64rem;
   border: 1.5px solid var(--muted);
@@ -372,6 +376,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
   position: absolute;
   top: 1.42rem;
   left: 1.43rem;
+  z-index: 1;
   width: 0.32rem;
   height: 1.5px;
   rotate: 45deg;
@@ -380,22 +385,8 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
   pointer-events: none;
 }
 
-.catalog__search input,
-.catalog__sort {
-  min-height: 2.5rem;
-  border: 1px solid var(--line);
-  border-radius: 0.55rem;
-  background: var(--surface);
-  color: var(--text);
-}
-
-.catalog__search input {
-  width: 100%;
-  padding: 0.45rem 0.75rem 0.45rem 2rem;
-}
-
-.catalog__search input::placeholder {
-  color: var(--muted);
+.catalog__search :deep(.field__input) {
+  padding-inline-start: 2rem;
 }
 
 .catalog__layout {
@@ -420,37 +411,30 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
   list-style: none;
 }
 
-.catalog__category {
-  display: flex;
+.button.catalog__category {
+  padding-inline: 0.65rem;
+  text-align: start;
+}
+
+.catalog__category :deep(.button__content),
+.catalog__category :deep(.button__label) {
+  width: 100%;
+}
+
+.catalog__category :deep(.button__label) {
   justify-content: space-between;
   align-items: baseline;
-  gap: 0.4rem;
-  width: 100%;
-  padding: 0.45rem 0.65rem;
-  border: 0;
-  border-radius: 0.48rem;
-  background: transparent;
-  color: var(--muted);
-  text-align: start;
-  cursor: pointer;
 }
 
-.catalog__category:hover,
-.catalog__tab:hover:not([aria-pressed="true"]) {
-  background: var(--surface-raised);
-  color: var(--text);
-}
-
-.catalog__category span:first-child {
-  overflow-wrap: anywhere;
-}
-
-.catalog__category[aria-pressed="true"] {
-  background: var(--accent-soft);
-  color: var(--accent-text);
+.button.catalog__category[aria-pressed="true"] {
+  --button-bg: var(--accent-soft);
+  --button-bg-hover: var(--accent-soft);
+  --button-bg-active: var(--accent-soft);
+  --button-text: var(--accent-text);
 }
 
 .catalog__category-count {
+  flex-shrink: 0;
   font-size: 0.78rem;
   font-variant-numeric: tabular-nums;
 }
@@ -477,10 +461,9 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
   color: var(--text);
 }
 
-.catalog__sort {
-  width: min(46%, 12rem);
-  padding: 0.4rem 0.55rem;
-  font-size: 0.88rem;
+.catalog__sort.select {
+  width: min(60%, 12rem);
+  flex-shrink: 0;
 }
 
 .catalog__grid {
@@ -555,7 +538,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
     padding: 0.15rem 0.15rem 0.45rem;
   }
 
-  .catalog__category {
+  .button.catalog__category {
     width: auto;
     padding-inline: 0.55rem;
     background: var(--surface);
@@ -572,8 +555,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .catalog__tab {
-    gap: 0.3rem;
+  .button.catalog__tab {
     padding-inline: 0.4rem;
     font-size: 0.82rem;
   }

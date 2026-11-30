@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from "@jcca/share_components/core";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -67,10 +68,11 @@ const counts = computed(() => {
 
 <template>
   <div class="batch-download">
-    <button
-      type="button"
-      class="catalog-button batch-download__button"
-      :class="{ 'batch-download__button--primary': scope === 'series' }"
+    <Button
+      class="app-button"
+      :variant="scope === 'series' ? 'flat' : 'outlined'"
+      :color="scope === 'series' ? 'primary' : 'default'"
+      size="small"
       :disabled="!queueable || submission === 'requesting'"
       @click="emit('enqueue')"
     >
@@ -80,7 +82,7 @@ const counts = computed(() => {
         {{ actionLabel }}
         <span v-if="queueableLabel">({{ queueableLabel }})</span>
       </template>
-    </button>
+    </Button>
 
     <div v-if="progress" class="batch-download__progress">
       <p role="status">
@@ -112,12 +114,6 @@ const counts = computed(() => {
   flex-direction: column;
   align-items: flex-start;
   gap: 0.35rem;
-}
-
-.batch-download__button--primary:enabled {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--accent-ink);
 }
 
 .batch-download__progress {

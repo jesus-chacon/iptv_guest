@@ -1,5 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
 
+import type { DownloadTarget } from "../Definitions/Downloads.js";
 import type {
   CatalogCategorySummary,
   CatalogDetail,
@@ -137,10 +138,12 @@ export const createCatalogReader = (database: DatabaseSync) => {
         ORDER BY catalog_title_key(c.name), c.provider_id
       `)
       .all(categoryKind(kind)) as unknown as CatalogCategorySummary[];
-    const totals = database.prepare(`
+    const totals = database
+      .prepare(`
       SELECT (SELECT COUNT(*) FROM iptv_movies) AS movies,
              (SELECT COUNT(*) FROM iptv_series) AS series
-    `).get();
+    `)
+      .get();
     const counts = { movies: Number(totals?.movies ?? 0), series: Number(totals?.series ?? 0) };
 
     return {
@@ -205,17 +208,38 @@ export const createCatalogReader = (database: DatabaseSync) => {
     if (!exists) return null;
 
     const rows = database
-      .prepare(`SELECT provider_id AS id, episode_number AS number, title, metadata FROM iptv_episodes
+      .prepare(`SELECT provider_id AS id, episode_number AS number, title, extension, metadata FROM iptv_episodes
                 WHERE series_id = ? AND season_number = ?
                 ORDER BY episode_number IS NULL, episode_number, provider_id`)
       .all(id, season) as unknown as EpisodeRow[];
 
-    return rows.map(({ id, number, title, metadata: value }) => {
+    return rows.map(({ id, number, title, extension, metadata: value }) => {
       const metadata: Metadata = JSON.parse(value);
 
-      return { id, number, title, plot: metadata.plot ?? null, durationMinutes: minutes(metadata) };
+      return {
+        id,
+        number,
+        title,
+        extension,
+        plot: metadata.plot ?? null,
+        durationMinutes: minutes(metadata),
+      };
     });
   };
 
-  return { getPage, getDetail, getEpisodes };
+  const getMediaExtension = (target: DownloadTarget) => {
+    if (!hasCatalog()) return null;
+
+    const row = (
+      target.kind === "movie"
+        ? database.prepare("SELECT extension FROM iptv_movies WHERE provider_id = ?").get(target.itemId)
+        : database
+            .prepare("SELECT extension FROM iptv_episodes WHERE series_id = ? AND provider_id = ?")
+            .get(target.seriesId, target.itemId)
+    ) as { extension: string | null } | undefined;
+
+    return row?.extension?.toLowerCase() ?? null;
+  };
+
+  return { getPage, getDetail, getEpisodes, getMediaExtension };
 };

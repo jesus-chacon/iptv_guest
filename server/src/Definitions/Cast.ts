@@ -3,6 +3,9 @@ export interface CastTrack {
   language: string | null;
   title: string | null;
   isDefault: boolean;
+  isOriginal?: boolean;
+  isForced?: boolean;
+  isHearingImpaired?: boolean;
 }
 
 export interface CastSubtitle extends CastTrack {

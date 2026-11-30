@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from "@jcca/share_components/core";
 import { computed, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { RouterLink, useRoute } from "vue-router";
@@ -55,15 +56,23 @@ const episodeUrl = computed(() =>
     ? `/api/catalog/series/${detail.value.id}/seasons/${selectedSeason.value}`
     : null
 );
-const { data: episodes, state: episodeState, retry: retryEpisodes } =
-  useCatalogRequest<CatalogEpisodeSummary[]>(episodeUrl);
+const {
+  data: episodes,
+  state: episodeState,
+  retry: retryEpisodes,
+} = useCatalogRequest<CatalogEpisodeSummary[]>(episodeUrl);
 const downloadScope = computed(() => {
   const path = kind.value === "movies" ? detailUrl.value : episodeUrl.value;
 
   return path?.replace("/api/catalog/", "/api/downloads/") ?? null;
 });
-const { jobs, submissions, statusUnavailable, enqueue, refresh: refreshEpisodeJobs } =
-  useDownloadJobs(downloadScope);
+const {
+  jobs,
+  submissions,
+  statusUnavailable,
+  enqueue,
+  refresh: refreshEpisodeJobs,
+} = useDownloadJobs(downloadScope);
 const seriesDownloadScope = computed(() =>
   kind.value === "series" ? (detailUrl.value?.replace("/api/catalog/", "/api/downloads/") ?? null) : null
 );
@@ -157,7 +166,9 @@ watch(
         <div v-else-if="detailState === 'error'" class="catalog-notice" role="alert">
           <p>{{ t("detail.loadError") }}</p>
 
-          <button type="button" class="catalog-button" @click="retryDetail">{{ t("catalog.retry") }}</button>
+          <Button class="app-button" variant="outlined" color="default" size="small" @click="retryDetail">
+            {{ t("catalog.retry") }}
+          </Button>
         </div>
 
         <p v-else-if="!detail" class="catalog-notice">{{ t("detail.notFound") }}</p>
@@ -226,6 +237,8 @@ watch(
               :title="detail.title"
               :job="jobs.get(detail.id)"
               :submission="submissions[detail.id]"
+              :previewPath="`/api/previews/movies/${detail.id}`"
+              :extension="detail.extension"
               @enqueue="downloadMovie(detail.id)"
             />
 
@@ -302,7 +315,9 @@ watch(
       >
         <p>{{ t("detail.episodeError") }}</p>
 
-        <button type="button" class="catalog-button" @click="retryEpisodes">{{ t("catalog.retry") }}</button>
+        <Button class="app-button" variant="outlined" color="default" size="small" @click="retryEpisodes">
+          {{ t("catalog.retry") }}
+        </Button>
       </div>
 
       <ul v-else-if="episodes?.length" class="detail__episode-list">
@@ -331,6 +346,8 @@ watch(
             :title="episode.title || t('detail.episodeNumber', { number: episode.number ?? index + 1 })"
             :job="jobs.get(episode.id)"
             :submission="submissions[episode.id]"
+            :previewPath="`/api/previews/series/${detail.id}/episodes/${episode.id}`"
+            :extension="episode.extension"
             stacked
             @enqueue="downloadEpisode(episode.id)"
           />
@@ -514,6 +531,10 @@ watch(
   border-radius: 0.85rem;
   background: var(--surface);
   list-style: none;
+}
+
+.detail__episode-list:has(.cast__panel .select__button[aria-expanded="true"]) {
+  overflow: visible;
 }
 
 .detail__episode {

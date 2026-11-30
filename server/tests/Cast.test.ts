@@ -11,9 +11,11 @@ import { promisify } from "node:util";
 import express from "express";
 import { pino } from "pino";
 
-import type { CastPreparation, CastTracks } from "../src/Definitions/Cast.js";
+import type { CastPreparation, CastTrack, CastTracks } from "../src/Definitions/Cast.js";
 
+import { mediaTrackOptions } from "../../client/src/Utils/MediaTracks.js";
 import { createCastPreparation } from "../src/Actions/CastPreparation.js";
+import { readFileMp4TrackNames } from "../src/Integrations/Mp4TrackNames.js";
 import { createCastRouter } from "../src/Routes/Cast.js";
 
 const ffmpeg = (args: string[]) =>
@@ -67,6 +69,7 @@ test("prepara MP4 y MKV para Cast con audio elegido y subtítulos WebVTT", { tim
   const api = (path: string, options?: RequestInit) => fetch(new URL(path, origin), options);
   const route = (id: string) => `/api/downloads/${id}/cast`;
   const post = { method: "POST" };
+  const browserQuery = "?target=browser";
   const mp4 = join(directory, "movie.mp4");
   const mkv = join(directory, "episode.mkv");
   const srt = join(directory, "subtitles.srt");
@@ -94,6 +97,8 @@ test("prepara MP4 y MKV para Cast con audio elegido y subtítulos WebVTT", { tim
     "aac",
     "-metadata:s:a:0",
     "language=spa",
+    "-metadata:s:a:0",
+    "title=Español (España)",
     mp4,
   ]);
   await ffmpeg([
@@ -123,13 +128,21 @@ test("prepara MP4 y MKV para Cast con audio elegido y subtítulos WebVTT", { tim
     "srt",
     "-metadata:s:a:1",
     "language=eng",
+    "-metadata:s:a:0",
+    "title=Español (España)",
+    "-metadata:s:a:1",
+    "title=Inglés [Original]",
+    "-disposition:a:1",
+    "+original",
     "-metadata:s:s:0",
     "language=spa",
+    "-disposition:s:0",
+    "+forced+hearing_impaired",
     mkv,
   ]);
   await ffmpeg(["-i", mp4, "-c:v", "mpeg4", "-c:a", "copy", incompatible]);
 
-  const waitForVideo = async (id: string, response: Response) => {
+  const waitForVideo = async (id: string, response: Response, query = "") => {
     assert(response.ok);
 
     let state = (await response.json()) as CastPreparation;
@@ -138,7 +151,7 @@ test("prepara MP4 y MKV para Cast con audio elegido y subtítulos WebVTT", { tim
       const { key } = state;
 
       await setTimeout(40);
-      state = (await (await api(`${route(id)}/${key}`)).json()) as CastPreparation;
+      state = (await (await api(`${route(id)}/${key}${query}`)).json()) as CastPreparation;
     }
 
     assert(state.status === "ready", JSON.stringify(state));
@@ -146,6 +159,12 @@ test("prepara MP4 y MKV para Cast con audio elegido y subtítulos WebVTT", { tim
   };
 
   assert.equal((await api(route(randomUUID()))).status, 404);
+
+  const mp4Tracks = (await (await api(route(movieId))).json()) as CastTracks;
+  const mp4Names = await readFileMp4TrackNames(mp4, AbortSignal.timeout(5000));
+
+  assert.equal(mp4Tracks.audio[0]?.title, "Español (España)");
+  assert.equal(mp4Names.get(2), "Español (España)");
 
   const direct = await waitForVideo(movieId, await api(route(movieId), post));
   const directUrl = new URL(direct.videoUrl);
@@ -174,6 +193,26 @@ test("prepara MP4 y MKV para Cast con audio elegido y subtítulos WebVTT", { tim
 
   assert.deepEqual(JSON.parse(convertedVideo.stdout).streams, [{ codec_name: "h264" }]);
 
+  const browserOriginalResponse = await api(`${route(incompatibleId)}${browserQuery}&original=1`, post);
+
+  assert.equal(browserOriginalResponse.status, 202);
+  const browserOriginal = await waitForVideo(incompatibleId, browserOriginalResponse, browserQuery);
+
+  assert.match(browserOriginal.videoUrl, /^\/api\//);
+  assert.notEqual(browserOriginal.videoUrl, new URL(converted.videoUrl).pathname);
+  assert.deepEqual(
+    Buffer.from(await (await api(browserOriginal.videoUrl)).arrayBuffer()),
+    await readFile(incompatible)
+  );
+
+  const browserCompatible = await waitForVideo(
+    incompatibleId,
+    await api(`${route(incompatibleId)}${browserQuery}`, post),
+    browserQuery
+  );
+
+  assert.equal(browserCompatible.videoUrl, new URL(converted.videoUrl).pathname);
+
   const { audio, subtitles } = (await (await api(route(episodeId))).json()) as CastTracks;
   const english = audio.find((track) => track.language === "eng");
   const text = subtitles.find((track) => track.language === "spa");
@@ -182,6 +221,31 @@ test("prepara MP4 y MKV para Cast con audio elegido y subtítulos WebVTT", { tim
   assert(english);
   assert(text);
   assert.equal(text.mode, "text");
+  assert.equal(english.isOriginal, true);
+  assert.equal(text.isForced, true);
+  assert.equal(text.isHearingImpaired, true);
+
+  const languages = new Intl.DisplayNames("es", { type: "language", fallback: "none" });
+  const trackLabels = (tracks: CastTrack[]) =>
+    mediaTrackOptions(tracks, languages, {
+      number: (number) => `Pista ${number}`,
+      original: "Original",
+      forced: "Forzados",
+      hearingImpaired: "Para personas sordas",
+    }).map(({ label }) => label);
+
+  assert.deepEqual(trackLabels(audio), ["Español (España) - [Español]", "Inglés [Original] - [Inglés]"]);
+  assert.deepEqual(trackLabels(subtitles), ["Español [Forzados] [Para personas sordas] - [Español]"]);
+
+  const unnamed = { language: "spa", title: null, isDefault: false };
+
+  assert.deepEqual(
+    trackLabels([
+      { ...unnamed, id: 2 },
+      { ...unnamed, id: 3 },
+    ]),
+    ["Español · Pista 3", "Español · Pista 4"]
+  );
   assert.equal((await api(`${route(episodeId)}?audio=999`, post)).status, 422);
 
   const aac = await waitForVideo(episodeId, await api(route(episodeId), post));
@@ -226,4 +290,13 @@ test("prepara MP4 y MKV para Cast con audio elegido y subtítulos WebVTT", { tim
 
   assert.match(vtt.headers.get("content-type") ?? "", /^text\/vtt/);
   assert.match(await vtt.text(), /^WEBVTT[\s\S]*Texto de prueba/);
+
+  const browserSelection = await api(`${selection}&target=browser`, post);
+
+  assert.equal(browserSelection.status, 200);
+  assert.deepEqual(await browserSelection.json(), {
+    ...selected,
+    videoUrl: selectedPath,
+    subtitles: selected.subtitles.map((track) => ({ ...track, url: new URL(track.url).pathname })),
+  });
 });

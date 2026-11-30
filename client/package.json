@@ -10,8 +10,9 @@
     "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
-    "@jcca/share_components": "3.1.4",
+    "@jcca/share_components": "3.2.0",
     "@jcca/shared_things": "2.2.2",
+    "hls.js": "1.7.4",
     "pinia": "4.1.0",
     "vue": "3.5.46",
     "vue-i18n": "11.4.24",

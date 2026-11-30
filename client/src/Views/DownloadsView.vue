@@ -1,10 +1,12 @@
 <script setup lang="ts">
+import { Button } from "@jcca/share_components/core";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { RouterLink, useRoute } from "vue-router";
 
 import type { DownloadHistoryItem, DownloadQueueItem } from "../Definitions/Downloads";
 
+import BrowserPlaybackControl from "../Components/BrowserPlaybackControl.vue";
 import CancelDownloadControl from "../Components/CancelDownloadControl.vue";
 import CatalogLanguage from "../Components/CatalogLanguage.vue";
 import DownloadMediaLinks from "../Components/DownloadMediaLinks.vue";
@@ -61,6 +63,10 @@ const historyAction = ({ id, status, result }: DownloadHistoryItem) => {
 const jobTitle = ({ itemId, media }: DownloadQueueItem) =>
   media.title ||
   t(media.kind === "movie" ? "downloads.movieFallback" : "downloads.episodeFallback", { id: itemId });
+
+const navigateToCatalog = (event: Event, navigate: (event: MouseEvent) => void) => {
+  if (event instanceof MouseEvent) navigate(event);
+};
 </script>
 
 <template>
@@ -89,9 +95,7 @@ const jobTitle = ({ itemId, media }: DownloadQueueItem) =>
       <h1>{{ t("downloads.section") }}</h1>
 
       <ul v-if="data" class="downloads__summary" :aria-label="t('downloads.summary')">
-        <li>
-          <strong>{{ n(activeCount) }}</strong> {{ t("downloads.summaryQueue") }}
-        </li>
+        <li><strong>{{ n(activeCount) }}</strong> {{ t("downloads.summaryQueue") }}</li>
 
         <li>
           <strong>{{ n(historyCounts.completed) }}</strong>
@@ -134,7 +138,9 @@ const jobTitle = ({ itemId, media }: DownloadQueueItem) =>
       <div v-if="statusUnavailable" class="catalog-notice downloads__notice" role="alert">
         <p>{{ t("downloads.statusUnavailable") }}</p>
 
-        <button type="button" class="catalog-button" @click="retry">{{ t("catalog.retry") }}</button>
+        <Button class="app-button" variant="outlined" color="default" size="small" @click="retry">
+          {{ t("catalog.retry") }}
+        </Button>
       </div>
 
       <p v-else-if="state === 'loading' && !data" class="catalog-notice downloads__notice" role="status">
@@ -176,7 +182,11 @@ const jobTitle = ({ itemId, media }: DownloadQueueItem) =>
 
                 <p v-if="entry.result.status === 'failed' && entry.result.error" class="downloads__reason">
                   {{
-                    t(entry.result.error === "source_unavailable" ? "downloads.sourceUnavailable" : "downloads.failed")
+                    t(
+                      entry.result.error === "source_unavailable"
+                        ? "downloads.sourceUnavailable"
+                        : "downloads.failed"
+                    )
                   }}
                 </p>
 
@@ -194,17 +204,27 @@ const jobTitle = ({ itemId, media }: DownloadQueueItem) =>
                 class="downloads__actions"
                 :fileUrl="entry.fileUrl"
                 compact
-              />
+              >
+                <template #actions>
+                  <BrowserPlaybackControl
+                    :downloadId="entry.id"
+                    :extension="entry.extension"
+                    :title="jobTitle(entry)"
+                  />
+                </template>
+              </DownloadVlcLink>
 
-              <button
+              <Button
                 v-else-if="entry.result.status !== 'completed'"
-                type="button"
-                class="catalog-button downloads__actions"
+                class="app-button downloads__actions"
+                variant="outlined"
+                color="default"
+                size="small"
                 :disabled="entry.status !== entry.result.status || submissions[entry.id] === 'requesting'"
                 @click="retryJob(entry)"
               >
                 {{ t(historyAction(entry)) }}
-              </button>
+              </Button>
             </li>
           </ul>
 
@@ -263,8 +283,17 @@ const jobTitle = ({ itemId, media }: DownloadQueueItem) =>
           <div v-else-if="!data.active" class="downloads__empty">
             <h2>{{ t("downloads.emptyQueue") }}</h2>
 
-            <RouterLink class="catalog-button downloads__catalog-link" :to="{ name: 'home' }">
-              {{ t("downloads.goToCatalog") }}
+            <RouterLink v-slot="{ href, navigate }" :to="{ name: 'home' }" custom>
+              <Button
+                class="app-button"
+                variant="outlined"
+                color="default"
+                size="small"
+                :href="href"
+                @click="navigateToCatalog($event, navigate)"
+              >
+                {{ t("downloads.goToCatalog") }}
+              </Button>
             </RouterLink>
           </div>
         </div>
@@ -511,12 +540,6 @@ const jobTitle = ({ itemId, media }: DownloadQueueItem) =>
   padding: 2.65rem 1rem;
   border-block: 1px solid var(--line);
   text-align: center;
-}
-
-.downloads__catalog-link {
-  display: inline-flex;
-  align-items: center;
-  text-decoration: none;
 }
 
 @media (max-width: 38rem) {

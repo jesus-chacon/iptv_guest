@@ -7,6 +7,7 @@ import type { CastPlayback, CastTrack, CastTracks } from "../Definitions/Cast";
 
 import { CastApiError, prepareCast, readCastTracks } from "../Services/CastApi";
 import { loadCastSender } from "../Services/GoogleCast";
+import { mediaTrackLabel } from "../Utils/MediaTracks";
 
 const API_ERRORS: Record<string, string> = {
   cast_tools_unavailable: "chromecast.toolsUnavailable",
@@ -52,21 +53,7 @@ const status = computed(() => {
 });
 
 function trackLabel(track: CastTrack) {
-  const language = track.language?.replaceAll("_", "-");
-  let displayLanguage = "";
-
-  if (language && language !== "und") {
-    try {
-      displayLanguage = languages.value.of(language) ?? language;
-    } catch {
-      displayLanguage = language;
-    }
-  }
-
-  return (
-    [displayLanguage, track.title].filter(Boolean).join(" · ") ||
-    t("chromecast.track", { number: track.id + 1 })
-  );
+  return mediaTrackLabel(track, languages.value, t("chromecast.track", { number: track.id + 1 }));
 }
 
 function toOption(track: CastTrack) {
@@ -76,7 +63,7 @@ function toOption(track: CastTrack) {
 const showError = (reason: unknown, fallback: string) => {
   if (signal.aborted) return;
 
-  error.value = reason instanceof CastApiError ? API_ERRORS[reason.code] ?? fallback : fallback;
+  error.value = reason instanceof CastApiError ? (API_ERRORS[reason.code] ?? fallback) : fallback;
 };
 
 const toggle = async () => {
@@ -188,9 +175,10 @@ onBeforeUnmount(() => controller.abort());
 <template>
   <div class="cast">
     <Button
-      class="catalog-button catalog-button--action"
+      class="app-button"
       type="button"
       variant="outlined"
+      color="default"
       size="small"
       :aria-expanded="opened"
       @click="toggle"
@@ -202,6 +190,7 @@ onBeforeUnmount(() => controller.abort());
       <Select
         v-if="audioOptions.length"
         v-model="audio"
+        class="app-select"
         :options="audioOptions"
         :label="t('chromecast.audio')"
         :gutterBottom="false"
@@ -211,6 +200,7 @@ onBeforeUnmount(() => controller.abort());
       <Select
         v-if="subtitleOptions.length > 1"
         v-model="subtitle"
+        class="app-select"
         :options="subtitleOptions"
         :label="t('chromecast.subtitles')"
         :gutterBottom="false"
@@ -231,8 +221,10 @@ onBeforeUnmount(() => controller.abort());
 
       <Button
         v-if="tracks"
-        class="catalog-button catalog-button--action"
+        class="app-button"
         type="button"
+        variant="outlined"
+        color="default"
         :disabled="step !== null"
         @click="send"
       >

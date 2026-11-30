@@ -39,7 +39,10 @@ const useDownloadStatus = <T>(scope: ComputedRef<string | null>, isActive: (valu
 };
 
 export const useDownloadsOverview = () => {
-  const overview = useDownloadStatus<DownloadsOverview>(computed(() => "/api/downloads"), () => true);
+  const overview = useDownloadStatus<DownloadsOverview>(
+    computed(() => "/api/downloads"),
+    () => true
+  );
   const submissions = ref<Partial<Record<string, BatchDownloadSubmission>>>({});
   const cancellations = ref<Partial<Record<string, BatchDownloadSubmission>>>({});
   const cancellationFeedback = ref<"cancelled" | "alreadyCompleted" | null>(null);
@@ -106,7 +109,10 @@ export const useDownloadsOverview = () => {
 };
 
 export const useDownloadCount = (enabled: ComputedRef<boolean>) =>
-  useDownloadStatus<number>(computed(() => (enabled.value ? "/api/downloads/count" : null)), () => true).data;
+  useDownloadStatus<number>(
+    computed(() => (enabled.value ? "/api/downloads/count" : null)),
+    () => true
+  ).data;
 
 export const useDownloadJobs = (scope: ComputedRef<string | null>) => {
   const { data, retry, statusUnavailable } = useDownloadStatus<DownloadJob[]>(scope, (rows) =>
@@ -134,7 +140,9 @@ export const useDownloadJobs = (scope: ComputedRef<string | null>) => {
       if (revision !== scopeRevision) return;
 
       submissions.value[itemId] =
-        error instanceof CatalogRequestError && error.status === 422 ? "format_unavailable" : "request_failed";
+        error instanceof CatalogRequestError && error.status === 422
+          ? "format_unavailable"
+          : "request_failed";
       retry();
     }
   };

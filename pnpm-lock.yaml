@@ -198,11 +198,14 @@ importers:
   client:
     dependencies:
       '@jcca/share_components':
-        specifier: 3.1.4
-        version: 3.1.4(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)(@rspack/core@2.3.4(@swc/helpers@0.5.24))(@types/node@24.19.4)(@vue/compiler-sfc@3.5.46)(@vuepic/vue-datepicker@11.0.3(vue@3.5.46(typescript@6.0.3)))(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)(vue-responsiveness@0.3.1(vue@3.5.46(typescript@6.0.3)))(vue-router@5.5.3(@rsbuild/core@2.3.5)(@rspack/core@2.3.4(@swc/helpers@0.5.24))(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.46(typescript@6.0.3)))(vue@3.5.46(typescript@6.0.3)))(vue@3.5.46(typescript@6.0.3))
+        specifier: 3.2.0
+        version: 3.2.0(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)(@rspack/core@2.3.4(@swc/helpers@0.5.24))(@types/node@24.19.4)(@vue/compiler-sfc@3.5.46)(@vuepic/vue-datepicker@11.0.3(vue@3.5.46(typescript@6.0.3)))(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)(vue-responsiveness@0.3.1(vue@3.5.46(typescript@6.0.3)))(vue-router@5.5.3(@rsbuild/core@2.3.5)(@rspack/core@2.3.4(@swc/helpers@0.5.24))(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.46(typescript@6.0.3)))(vue@3.5.46(typescript@6.0.3)))(vue@3.5.46(typescript@6.0.3))
       '@jcca/shared_things':
         specifier: 2.2.2
         version: 2.2.2(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)(@rspack/core@2.3.4(@swc/helpers@0.5.24))(@types/node@24.19.4)(@vue/compiler-sfc@3.5.46)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)(vue-router@5.5.3(@rsbuild/core@2.3.5)(@rspack/core@2.3.4(@swc/helpers@0.5.24))(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.46(typescript@6.0.3)))(vue@3.5.46(typescript@6.0.3)))(vue@3.5.46(typescript@6.0.3))
+      hls.js:
+        specifier: 1.7.4
+        version: 1.7.4
       pinia:
         specifier: 4.1.0
         version: 4.1.0(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.46(typescript@6.0.3))
@@ -278,10 +281,6 @@ packages:
     resolution: {integrity: sha512-J2L1/AdkQOyAEt440r+U4vdh3UcyDk+ybwGd0hWLTNCbS+t2TykGcp3/tNK2H8zHjIzsrsF2B/5YiGCt5tl5yA==}
     engines: {node: '>=20.0.0'}
 
-  '@aws-sdk/client-s3@3.1172.0':
-    resolution: {integrity: sha512-ByCRHFlL9yui61J5e4w9nrDZcRUbAzd+78z9Q1DQWoAT2HE1XwjtDGEx86GdNTu1+oSyerNhl8eijF6jMUvEpg==}
-    engines: {node: '>=20.0.0'}
-
   '@aws-sdk/client-s3@3.1179.0':
     resolution: {integrity: sha512-xuau+xfDwAuMntQh26IZSf+L2hcgYeuSMRKACCENR3GNGSx+/dyy7AA/7N3lxNgu646XroAXt5hxyPGqTrjelw==}
     engines: {node: '>=20.0.0'}
@@ -334,10 +333,6 @@ packages:
 
   '@aws-sdk/nested-clients@3.998.5':
     resolution: {integrity: sha512-9w5mkwVLOuGqlJkPR1uhod6ZP+TOtaxrKtvK2pY9G/+FEx0e8wYRLIDeg30dYQjFDx27jHGSzEA+OaMqxeyTPg==}
-    engines: {node: '>=20.0.0'}
-
-  '@aws-sdk/s3-request-presigner@3.1172.0':
-    resolution: {integrity: sha512-jtK1RkwtTnpw6GZ6mL8n3SqR9EUzfJJQh/jamtnbWFe3/UFxpzA1nTFvPoUoGhdhbAPxeE5IuuPmphXtm4Vs3Q==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/s3-request-presigner@3.1179.0':
@@ -775,17 +770,12 @@ packages:
     resolution: {integrity: sha512-EHpLWIRIp6OkrvXSGlvSnNmtiTQofV5pPqc0eyvA1YrbOLMSzTnVnZUoDexT8DPGOxsaAXq28oxB4jkqgh+2xQ==}
     engines: {node: '>= 22'}
 
-  '@jcca/share_components@3.1.4':
-    resolution: {integrity: sha512-LNORRCGgmaStN0tfwDhYhRvhuhJmnykqNPGmWAI+BXm0HUXTk1DeNn3tXnNQNCDpA/LG1+bFo+cuiGngRrfkQg==}
+  '@jcca/share_components@3.2.0':
+    resolution: {integrity: sha512-uyoWSVoFkby1bHL02ANHkfmhlxYN6GU1w0OSGAKJGpxtAm2Z6mLZWHqs26iOXytWX4xUyTdTWLGhErasn/ewVQ==}
     peerDependencies:
       '@vuepic/vue-datepicker': ^11.0.0
       vue: '>=3.3 <4'
       vue-responsiveness: '>=0.2 <1'
-      vue-router: '>=4 <6'
-
-  '@jcca/shared_things@2.1.0':
-    resolution: {integrity: sha512-Ll4uIHpGN3JZxJrzDWEwqAturBAPs72iMOApBXngWn3Xx0rDYfLE36CNHT31PtxCIEQ7k/Ik2tCJAe/Fz5m2+Q==}
-    peerDependencies:
       vue-router: '>=4 <6'
 
   '@jcca/shared_things@2.2.2':
@@ -1289,16 +1279,6 @@ packages:
   '@rolldown/pluginutils@1.1.1':
     resolution: {integrity: sha512-glFIJDvLNDtJhT9qrMFWLPbvS+skxgt4L0K8Ei2YtnhPysAJnsI7nyxSJxKj4ADeKX0OLjC4ntRkwpLOoS3rwA==}
 
-  '@rsbuild/core@2.3.3':
-    resolution: {integrity: sha512-IdbBXZrIY16RxnQduXRrsRBQtJ/X7JkYESrk6D46WA918wrckYTBxE09vHvDxR+3JoCLE02vOm2NPBNxqaUw5A==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    hasBin: true
-    peerDependencies:
-      core-js: '>= 3.0.0'
-    peerDependenciesMeta:
-      core-js:
-        optional: true
-
   '@rsbuild/core@2.3.5':
     resolution: {integrity: sha512-V2/KL+aM0jR583khX8vJdlH3d5j6Tk1Z3luIKOlOG+jpnbBPqpEJCzxwTZnHcUjNypK3wAJFziusk3JAD0ANDw==}
     engines: {node: ^20.19.0 || >=22.12.0}
@@ -1638,10 +1618,6 @@ packages:
     resolution: {integrity: sha512-RZNwNclF7+MS/8bDg70amg32dyeZGZxiDuQmZxKLAlQjr3jGyLx+4Kkk58UO7D2QdgFIQCovuSuZESne6RG6XQ==}
     engines: {node: '>= 6.0.0'}
 
-  aggregate-error@3.1.0:
-    resolution: {integrity: sha512-4I7Td01quW/RpocfNayFdFVk1qSuoh0E7JrbRJ16nH01HhKFQ88INq9Sd+nd72zqRySlr9BmDA8xlEJ6vJMrYA==}
-    engines: {node: '>=8'}
-
   alien-signals@3.2.1:
     resolution: {integrity: sha512-I8FjmltrfnDFoZedi5CG8DghVYNhzb/Ijluz7tCSJH0xpd0484Kowhbb1XDYOxfJpU1p5wnM2X54dA+IfGyD1g==}
 
@@ -1803,10 +1779,6 @@ packages:
   cipher-base@1.0.7:
     resolution: {integrity: sha512-Mz9QMT5fJe7bKI7MH31UilT5cEK5EHHRCccw/YRFsRY47AuNgaV6HY3rscp0/I4Q+tTW/5zoqpSeRRI54TkDWA==}
     engines: {node: '>= 0.10'}
-
-  clean-stack@2.2.0:
-    resolution: {integrity: sha512-4diC9HaTE+KRAMWhDhrGOECgWZxoevMc5TlkObMqNSsVU62PYzXZ/SMTjzyGAFF1YusgxGcSWTEXBhp0CPwQ1A==}
-    engines: {node: '>=6'}
 
   color-convert@2.0.1:
     resolution: {integrity: sha512-RRECPsj7iu/xb5oKYcsFHSppFNnsj/52OVTRKb4zP5onXwVF3zVmmToNcOfGC+CRDpfK/U584fMg38ZHCaElKQ==}
@@ -2219,6 +2191,9 @@ packages:
   help-me@5.0.0:
     resolution: {integrity: sha512-7xgomUX6ADmcYzFik0HzAxh/73YlKR9bmFzf51CZwR+b6YtzU2m0u49hQCqV6SvlqIqsaxovfwdvbnsw3b/zpg==}
 
+  hls.js@1.7.4:
+    resolution: {integrity: sha512-3GlxGdPvT2YHvQYOt+yOzT/DEior/qJVNIylHA77kgeoBTdQQqi70GwefNEUmHQeNGyjC8U62+bruqW/Tpm+tg==}
+
   hmac-drbg@1.0.1:
     resolution: {integrity: sha512-Tti3gMqLdZfhOQY1Mzf/AanLiqh1WTiJgEj26ZuYQ9fbkLomzGchCws4FyrSd4VkpBfiNhaE1On+lOz894jvXg==}
 
@@ -2252,10 +2227,6 @@ packages:
   import-fresh@3.3.1:
     resolution: {integrity: sha512-TR3KfrTZTYLPB6jUjfx6MF9WcWrHL9su5TObK4ZkYgBdWKPOFoSoQIdEuTuR82pmtxH2spWG9h6etwfr1pLBqQ==}
     engines: {node: '>=6'}
-
-  indent-string@4.0.0:
-    resolution: {integrity: sha512-EdDDZu4A2OyIK7Lr/2zG+w5jmbuk1DVBnEwREQvBzspBJkCEbRa8GxU1lghYcaGJCnRWibjDXlq779X1/y5xwg==}
-    engines: {node: '>=8'}
 
   inherits@2.0.4:
     resolution: {integrity: sha512-k/vGaX4/Yla3WzyMCvTQOXYeIHvqOKtnqBduzTHpzpQZzAskKMhZ2K+EnBiSM9zGSoIFeMpXKxa4dYeZIQqewQ==}
@@ -2597,10 +2568,6 @@ packages:
         optional: true
       vite-plus:
         optional: true
-
-  p-map@4.0.0:
-    resolution: {integrity: sha512-/bjOqmgETBYB5BoEeGVea8dmvHb2m9GLy1E9W43yeyfP6QQCZGFNa+XRceJEuDB6zqr+gKpIAmlLebMpykw/MQ==}
-    engines: {node: '>=10'}
 
   p-map@7.1.1:
     resolution: {integrity: sha512-6Lh3jQPLthYujSrlw6ccWXBGZTkoTCz27Hd92g79LH/kjAbgoEu0t442cCCNbegPSJsA0lwDX8z0bcKtkpA32g==}
@@ -3088,10 +3055,6 @@ packages:
     resolution: {integrity: sha512-UcjcJOWknrNkF6PLX83qcHM6KHgVKNkV62Y8a5uYDVv9ydGQVwAHMKqHdJje1VTWpljG0WYpCDhrCdAOYH4TWg==}
     engines: {node: '>= 10.x'}
 
-  sql-template-tag@4.1.0:
-    resolution: {integrity: sha512-VarfrlW5yoz0EcceKenipKdZBWi9dMK8VcdQm2P1FIPpa5YTnN+UkVgBe+9p+5vEBmnberL831/Alfx/RzNm1A==}
-    engines: {node: '>=6'}
-
   sql-template-tag@5.2.1:
     resolution: {integrity: sha512-lFdvXCOqWhV40A7w4oQVDyuaNFb5yO+dhsHStZzOdtDJWCBWYv4+hhATK5nPpY5v/T1OMVcLMPeN4519qIyb9Q==}
     engines: {node: '>=14'}
@@ -3420,20 +3383,6 @@ snapshots:
       '@smithy/types': 4.20.0
       tslib: 2.9.1
 
-  '@aws-sdk/client-s3@3.1172.0':
-    dependencies:
-      '@aws-sdk/checksums': 3.1002.7
-      '@aws-sdk/core': 3.981.2
-      '@aws-sdk/credential-provider-node': 3.972.99
-      '@aws-sdk/middleware-sdk-s3': 3.972.92
-      '@aws-sdk/signature-v4-multi-region': 3.996.52
-      '@aws-sdk/types': 3.975.1
-      '@smithy/core': 3.41.1
-      '@smithy/fetch-http-handler': 5.8.1
-      '@smithy/node-http-handler': 4.14.2
-      '@smithy/types': 4.20.0
-      tslib: 2.9.1
-
   '@aws-sdk/client-s3@3.1179.0':
     dependencies:
       '@aws-sdk/checksums': 3.1002.7
@@ -3543,16 +3492,6 @@ snapshots:
       '@smithy/types': 4.20.0
       tslib: 2.9.1
 
-  '@aws-sdk/lib-storage@3.1172.0(@aws-sdk/client-s3@3.1172.0)':
-    dependencies:
-      '@aws-sdk/client-s3': 3.1172.0
-      '@smithy/core': 3.41.1
-      '@smithy/types': 4.20.0
-      buffer: 5.6.0
-      events: 3.3.0
-      stream-browserify: 3.0.0
-      tslib: 2.9.1
-
   '@aws-sdk/lib-storage@3.1172.0(@aws-sdk/client-s3@3.1179.0)':
     dependencies:
       '@aws-sdk/client-s3': 3.1179.0
@@ -3580,15 +3519,6 @@ snapshots:
       '@smithy/core': 3.41.1
       '@smithy/fetch-http-handler': 5.8.1
       '@smithy/node-http-handler': 4.14.2
-      '@smithy/types': 4.20.0
-      tslib: 2.9.1
-
-  '@aws-sdk/s3-request-presigner@3.1172.0':
-    dependencies:
-      '@aws-sdk/core': 3.981.2
-      '@aws-sdk/signature-v4-multi-region': 3.996.52
-      '@aws-sdk/types': 3.975.1
-      '@smithy/core': 3.41.1
       '@smithy/types': 4.20.0
       tslib: 2.9.1
 
@@ -3923,9 +3853,9 @@ snapshots:
 
   '@intlify/shared@11.4.24': {}
 
-  '@jcca/share_components@3.1.4(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)(@rspack/core@2.3.4(@swc/helpers@0.5.24))(@types/node@24.19.4)(@vue/compiler-sfc@3.5.46)(@vuepic/vue-datepicker@11.0.3(vue@3.5.46(typescript@6.0.3)))(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)(vue-responsiveness@0.3.1(vue@3.5.46(typescript@6.0.3)))(vue-router@5.5.3(@rsbuild/core@2.3.5)(@rspack/core@2.3.4(@swc/helpers@0.5.24))(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.46(typescript@6.0.3)))(vue@3.5.46(typescript@6.0.3)))(vue@3.5.46(typescript@6.0.3))':
+  '@jcca/share_components@3.2.0(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)(@rspack/core@2.3.4(@swc/helpers@0.5.24))(@types/node@24.19.4)(@vue/compiler-sfc@3.5.46)(@vuepic/vue-datepicker@11.0.3(vue@3.5.46(typescript@6.0.3)))(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)(vue-responsiveness@0.3.1(vue@3.5.46(typescript@6.0.3)))(vue-router@5.5.3(@rsbuild/core@2.3.5)(@rspack/core@2.3.4(@swc/helpers@0.5.24))(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.46(typescript@6.0.3)))(vue@3.5.46(typescript@6.0.3)))(vue@3.5.46(typescript@6.0.3))':
     dependencies:
-      '@jcca/shared_things': 2.1.0(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)(@rspack/core@2.3.4(@swc/helpers@0.5.24))(@types/node@24.19.4)(@vue/compiler-sfc@3.5.46)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)(vue-router@5.5.3(@rsbuild/core@2.3.5)(@rspack/core@2.3.4(@swc/helpers@0.5.24))(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.46(typescript@6.0.3)))(vue@3.5.46(typescript@6.0.3)))(vue@3.5.46(typescript@6.0.3))
+      '@jcca/shared_things': 2.2.2(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)(@rspack/core@2.3.4(@swc/helpers@0.5.24))(@types/node@24.19.4)(@vue/compiler-sfc@3.5.46)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)(vue-router@5.5.3(@rsbuild/core@2.3.5)(@rspack/core@2.3.4(@swc/helpers@0.5.24))(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.46(typescript@6.0.3)))(vue@3.5.46(typescript@6.0.3)))(vue@3.5.46(typescript@6.0.3))
       '@maz-ui/icons': 4.9.2(vue@3.5.46(typescript@6.0.3))
       '@maz-ui/themes': 4.9.2(vue@3.5.46(typescript@6.0.3))
       '@maz-ui/translations': 4.9.2(vue@3.5.46(typescript@6.0.3))
@@ -3961,54 +3891,6 @@ snapshots:
       - unplugin-auto-import
       - unplugin-vue-components
       - utf-8-validate
-
-  '@jcca/shared_things@2.1.0(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)(@rspack/core@2.3.4(@swc/helpers@0.5.24))(@types/node@24.19.4)(@vue/compiler-sfc@3.5.46)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)(vue-router@5.5.3(@rsbuild/core@2.3.5)(@rspack/core@2.3.4(@swc/helpers@0.5.24))(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.46(typescript@6.0.3)))(vue@3.5.46(typescript@6.0.3)))(vue@3.5.46(typescript@6.0.3))':
-    dependencies:
-      '@aws-sdk/client-s3': 3.1172.0
-      '@aws-sdk/lib-storage': 3.1172.0(@aws-sdk/client-s3@3.1172.0)
-      '@aws-sdk/s3-request-presigner': 3.1172.0
-      '@prisma/client': 7.10.1(typescript@6.0.3)
-      '@rsbuild/core': 2.3.3
-      '@rsbuild/plugin-image-compress': 1.3.4(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)(@rsbuild/core@2.3.3)
-      '@rsbuild/plugin-node-polyfill': 1.4.6(@rsbuild/core@2.3.3)
-      '@rsbuild/plugin-sass': 2.0.1(@rsbuild/core@2.3.3)
-      '@rsbuild/plugin-vue': 2.0.1(@rsbuild/core@2.3.3)(@rspack/core@2.3.4(@swc/helpers@0.5.24))(@vue/compiler-sfc@3.5.46)(vue@3.5.46(typescript@6.0.3))
-      axios: 1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
-      bcrypt: 6.0.0
-      es-toolkit: 1.53.2
-      express: 5.3.0(supports-color@8.1.1)
-      jsonwebtoken: 9.0.3
-      lodash-es: 4.18.1
-      luxon: 3.7.2
-      mime: 4.1.2
-      multer: 2.5.0
-      node-telegram-bot-api: 1.2.0
-      p-map: 4.0.0
-      pg: 8.23.1
-      socket.io: 4.8.4(supports-color@8.1.1)
-      sql-template-tag: 4.1.0
-      store2: 2.14.4
-      ts-node: 10.9.2(@types/node@24.19.4)(typescript@6.0.3)
-      vue-router: 5.5.3(@rsbuild/core@2.3.5)(@rspack/core@2.3.4(@swc/helpers@0.5.24))(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.46(typescript@6.0.3)))(vue@3.5.46(typescript@6.0.3))
-      zod: 4.6.7
-    transitivePeerDependencies:
-      - '@emnapi/core'
-      - '@emnapi/runtime'
-      - '@module-federation/runtime-tools'
-      - '@rspack/core'
-      - '@swc/core'
-      - '@swc/wasm'
-      - '@types/node'
-      - '@vue/compiler-sfc'
-      - bufferutil
-      - core-js
-      - debug
-      - pg-native
-      - prisma
-      - supports-color
-      - typescript
-      - utf-8-validate
-      - vue
 
   '@jcca/shared_things@2.2.2(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)(@rspack/core@2.3.4(@swc/helpers@0.5.24))(@types/node@24.19.4)(@vue/compiler-sfc@3.5.46)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)(vue-router@5.5.3(@rsbuild/core@2.3.5)(@rspack/core@2.3.4(@swc/helpers@0.5.24))(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.46(typescript@6.0.3)))(vue@3.5.46(typescript@6.0.3)))(vue@3.5.46(typescript@6.0.3))':
     dependencies:
@@ -4422,29 +4304,12 @@ snapshots:
 
   '@rolldown/pluginutils@1.1.1': {}
 
-  '@rsbuild/core@2.3.3':
-    dependencies:
-      '@rspack/core': 2.3.4(@swc/helpers@0.5.24)
-      '@swc/helpers': 0.5.24
-    transitivePeerDependencies:
-      - '@module-federation/runtime-tools'
-
   '@rsbuild/core@2.3.5':
     dependencies:
       '@rspack/core': 2.3.4(@swc/helpers@0.5.24)
       '@swc/helpers': 0.5.24
     transitivePeerDependencies:
       - '@module-federation/runtime-tools'
-
-  '@rsbuild/plugin-image-compress@1.3.4(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)(@rsbuild/core@2.3.3)':
-    dependencies:
-      '@napi-rs/image': 1.11.2(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)
-      svgo: 3.3.5
-    optionalDependencies:
-      '@rsbuild/core': 2.3.3
-    transitivePeerDependencies:
-      - '@emnapi/core'
-      - '@emnapi/runtime'
 
   '@rsbuild/plugin-image-compress@1.3.4(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)(@rsbuild/core@2.3.5)':
     dependencies:
@@ -4455,34 +4320,6 @@ snapshots:
     transitivePeerDependencies:
       - '@emnapi/core'
       - '@emnapi/runtime'
-
-  '@rsbuild/plugin-node-polyfill@1.4.6(@rsbuild/core@2.3.3)':
-    dependencies:
-      assert: 2.1.0
-      browserify-zlib: 0.2.0
-      buffer: 5.7.1
-      console-browserify: 1.2.0
-      constants-browserify: 1.0.0
-      crypto-browserify: 3.12.1
-      domain-browser: 5.7.0
-      events: 3.3.0
-      https-browserify: 1.0.0
-      os-browserify: 0.3.0
-      path-browserify: 1.0.1
-      process: 0.11.10
-      punycode: 2.3.1
-      querystring-es3: 0.2.1
-      readable-stream: 4.8.0
-      stream-browserify: 3.0.0
-      stream-http: 3.2.0
-      string_decoder: 1.4.0
-      timers-browserify: 2.0.12
-      tty-browserify: 0.0.1
-      url: 0.11.4
-      util: 0.12.5
-      vm-browserify: 1.1.2
-    optionalDependencies:
-      '@rsbuild/core': 2.3.3
 
   '@rsbuild/plugin-node-polyfill@1.4.6(@rsbuild/core@2.3.5)':
     dependencies:
@@ -4512,16 +4349,6 @@ snapshots:
     optionalDependencies:
       '@rsbuild/core': 2.3.5
 
-  '@rsbuild/plugin-sass@2.0.1(@rsbuild/core@2.3.3)':
-    dependencies:
-      deepmerge: 4.3.1
-      loader-utils: 2.0.4
-      postcss: 8.5.34
-      reduce-configs: 2.0.1
-      sass-embedded: 1.108.2
-    optionalDependencies:
-      '@rsbuild/core': 2.3.3
-
   '@rsbuild/plugin-sass@2.0.1(@rsbuild/core@2.3.5)':
     dependencies:
       deepmerge: 4.3.1
@@ -4531,16 +4358,6 @@ snapshots:
       sass-embedded: 1.108.2
     optionalDependencies:
       '@rsbuild/core': 2.3.5
-
-  '@rsbuild/plugin-vue@2.0.1(@rsbuild/core@2.3.3)(@rspack/core@2.3.4(@swc/helpers@0.5.24))(@vue/compiler-sfc@3.5.46)(vue@3.5.46(typescript@6.0.3))':
-    dependencies:
-      rspack-vue-loader: 17.7.2(@rspack/core@2.3.4(@swc/helpers@0.5.24))(@vue/compiler-sfc@3.5.46)(vue@3.5.46(typescript@6.0.3))
-    optionalDependencies:
-      '@rsbuild/core': 2.3.3
-    transitivePeerDependencies:
-      - '@rspack/core'
-      - '@vue/compiler-sfc'
-      - vue
 
   '@rsbuild/plugin-vue@2.0.1(@rsbuild/core@2.3.5)(@rspack/core@2.3.4(@swc/helpers@0.5.24))(@vue/compiler-sfc@3.5.46)(vue@3.5.46(typescript@6.0.3))':
     dependencies:
@@ -4877,11 +4694,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  aggregate-error@3.1.0:
-    dependencies:
-      clean-stack: 2.2.0
-      indent-string: 4.0.0
-
   alien-signals@3.2.1: {}
 
   ansi-styles@4.3.0:
@@ -5091,8 +4903,6 @@ snapshots:
       inherits: 2.0.4
       safe-buffer: 5.2.1
       to-buffer: 1.2.2
-
-  clean-stack@2.2.0: {}
 
   color-convert@2.0.1:
     dependencies:
@@ -5555,6 +5365,8 @@ snapshots:
 
   help-me@5.0.0: {}
 
+  hls.js@1.7.4: {}
+
   hmac-drbg@1.0.1:
     dependencies:
       hash.js: 1.1.7
@@ -5594,8 +5406,6 @@ snapshots:
     dependencies:
       parent-module: 1.0.1
       resolve-from: 4.0.0
-
-  indent-string@4.0.0: {}
 
   inherits@2.0.4: {}
 
@@ -5930,10 +5740,6 @@ snapshots:
       '@oxlint/binding-win32-arm64-msvc': 1.95.0
       '@oxlint/binding-win32-ia32-msvc': 1.95.0
       '@oxlint/binding-win32-x64-msvc': 1.95.0
-
-  p-map@4.0.0:
-    dependencies:
-      aggregate-error: 3.1.0
 
   p-map@7.1.1: {}
 
@@ -6523,8 +6329,6 @@ snapshots:
   source-map-js@1.2.4: {}
 
   split2@4.2.0: {}
-
-  sql-template-tag@4.1.0: {}
 
   sql-template-tag@5.2.1: {}
 

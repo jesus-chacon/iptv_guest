@@ -3,11 +3,13 @@ import { Button } from "@jcca/share_components/core";
 import { computed, nextTick, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
+import AppTextField from "./AppTextField.vue";
+
 const { t } = useI18n({ useScope: "global" });
 
 const props = defineProps<{ fileUrl: string; compact?: boolean; stacked?: boolean }>();
 
-const input = ref<HTMLInputElement | null>(null);
+const input = ref<InstanceType<typeof AppTextField> | null>(null);
 const feedback = ref<"copied" | "selected" | "playHint" | null>(null);
 
 const url = computed(() => new URL(props.fileUrl, window.location.origin).href);
@@ -32,40 +34,32 @@ const copy = async () => {
 
   feedback.value = "selected";
   await nextTick();
-  input.value?.focus();
   input.value?.select();
 };
 </script>
 
 <template>
   <div class="vlc-link" :class="{ 'vlc-link--stacked': stacked }">
-    <label v-if="!compact || feedback === 'selected'" class="vlc-link__label">
-      {{ t("downloads.vlcUrl") }}
-
-      <input ref="input" class="vlc-link__url" type="url" :value="url" readonly />
-    </label>
+    <AppTextField
+      v-if="!compact || feedback === 'selected'"
+      ref="input"
+      class="vlc-link__url"
+      type="url"
+      :label="t('downloads.vlcUrl')"
+      :modelValue="url"
+      readOnly
+    />
 
     <div class="vlc-link__actions">
-      <Button
-        class="catalog-button catalog-button--action catalog-button--primary"
-        :href="playUrl"
-        size="small"
-        @click="feedback = 'playHint'"
-      >
+      <Button class="app-button" :href="playUrl" size="small" @click="feedback = 'playHint'">
         {{ t("downloads.playVlc") }}
       </Button>
 
-      <Button
-        class="catalog-button catalog-button--action"
-        :href="downloadUrl"
-        variant="outlined"
-        size="small"
-        download
-      >
+      <Button class="app-button" :href="downloadUrl" variant="outlined" color="default" size="small" download>
         {{ t("downloads.downloadLocal") }}
       </Button>
 
-      <Button class="catalog-button catalog-button--action" variant="outlined" size="small" @click="copy">
+      <Button class="app-button" variant="outlined" color="default" size="small" @click="copy">
         {{ t(compact && feedback === "copied" ? "downloads.copied" : "downloads.copy") }}
       </Button>
 
@@ -91,23 +85,9 @@ const copy = async () => {
   min-width: 0;
 }
 
-.vlc-link__label {
-  display: grid;
-  flex: 1 1 14rem;
-  gap: 0.25rem;
-  min-width: 0;
-  color: var(--muted);
-  font-size: 0.82rem;
-}
-
 .vlc-link__url {
-  width: 100%;
-  min-height: 2.35rem;
-  padding: 0.4rem 0.6rem;
-  border: 1px solid var(--line);
-  border-radius: 0.55rem;
-  background: var(--background);
-  color: var(--text);
+  flex: 1 1 14rem;
+  min-width: 0;
 }
 
 .vlc-link__actions {
@@ -126,10 +106,6 @@ const copy = async () => {
 
 .vlc-link--stacked {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.vlc-link--stacked .vlc-link__label {
   grid-template-columns: minmax(0, 1fr);
 }
 </style>

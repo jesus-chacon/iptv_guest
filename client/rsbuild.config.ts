@@ -12,7 +12,7 @@ export default defineConfig({
   },
   server: {
     host: "127.0.0.1",
-    port: 3000,
+    port: 3002,
     proxy: {
       "/api": process.env.API_PROXY_TARGET ?? "http://127.0.0.1:3001",
     },

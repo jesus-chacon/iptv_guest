@@ -135,7 +135,10 @@ test("importa y actualiza el catálogo completo y lo conserva ante fallos", asyn
     assert.equal(page.total, 1);
     assert.equal(page.items[0]?.id, "9");
     assert.equal(page.categories[0]?.count, 2);
-    assert.deepEqual(catalog.getDetail("series", "1")?.seasons.map(({ number }) => number), [0, 3]);
+    assert.deepEqual(
+      catalog.getDetail("series", "1")?.seasons.map(({ number }) => number),
+      [0, 3]
+    );
     assert.equal(catalog.getEpisodes("1", 0)?.[0]?.title, "Especial");
     assert.deepEqual(catalog.getEpisodes("1", 3), []);
 

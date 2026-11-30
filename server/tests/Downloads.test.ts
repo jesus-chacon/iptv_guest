@@ -86,9 +86,7 @@ test("encola originales y sirve rangos al completar la descarga", { timeout: 10_
       {
         ...title,
         id: "12",
-        seasons: [
-          { ...title, number: 1, episodes: [{ ...title, id: "51", number: 1, extension: "mkv" }] },
-        ],
+        seasons: [{ ...title, number: 1, episodes: [{ ...title, id: "51", number: 1, extension: "mkv" }] }],
       },
     ],
   });
@@ -228,7 +226,10 @@ test("encola originales y sirve rangos al completar la descarga", { timeout: 10_
   const initialOverview = await readOverview();
   assert.equal(initialOverview.active?.id, movie.id);
   assert.deepEqual(initialOverview.active?.media, { kind: "movie", title: "Título" });
-  assert.deepEqual(initialOverview.pending.map(({ id }) => id), [queued.id]);
+  assert.deepEqual(
+    initialOverview.pending.map(({ id }) => id),
+    [queued.id]
+  );
   assert.deepEqual(initialOverview.pending[0]?.media, {
     kind: "episode",
     title: "Título",
@@ -279,7 +280,10 @@ test("encola originales y sirve rangos al completar la descarga", { timeout: 10_
   failEpisode = false;
 
   const firstProgress = await readProgress();
-  assert.deepEqual(firstProgress.seasons.map(({ number }) => number), [0, 1, 2, 3]);
+  assert.deepEqual(
+    firstProgress.seasons.map(({ number }) => number),
+    [0, 1, 2, 3]
+  );
   assert.deepEqual(firstProgress.series, {
     total: 5,
     notQueued: 3,
@@ -577,7 +581,10 @@ test("migra descargas anteriores y conserva la cancelación durante un reinicio"
     const reopened = createDownloadStore(database);
     const overview = reopened.getOverview();
     assert.equal(overview.active, null);
-    assert.deepEqual(overview.pending.map(({ id }) => id), ["legacy-failure", "legacy-queued"]);
+    assert.deepEqual(
+      overview.pending.map(({ id }) => id),
+      ["legacy-failure", "legacy-queued"]
+    );
     const retry = overview.history.find(({ id }) => id === "legacy-failure");
     assert.equal(retry?.status, "queued");
     assert.deepEqual(retry?.result, result);
@@ -585,7 +592,10 @@ test("migra descargas anteriores y conserva la cancelación durante un reinicio"
     reopened.cancel("legacy-failure");
     const restarted = createDownloadStore(database);
     const final = restarted.getOverview();
-    assert.deepEqual(final.pending.map(({ id }) => id), ["legacy-queued"]);
+    assert.deepEqual(
+      final.pending.map(({ id }) => id),
+      ["legacy-queued"]
+    );
     assert.equal(final.history.length, 2);
     assert.equal(final.history[0]?.id, "legacy-failure");
     assert.equal(final.history[0]?.result.status, "cancelled");

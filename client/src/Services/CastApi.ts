@@ -49,11 +49,14 @@ export const prepareCast = async (
   audio: number | null,
   bitmap: number | null,
   signal: AbortSignal,
-  onProgress: (percent: number | null) => void
+  onProgress: (percent: number | null) => void,
+  browser?: { preferOriginal: boolean }
 ): Promise<CastPlayback> => {
   const url = `/api/downloads/${id}/cast`;
   const selection = new URLSearchParams();
 
+  if (browser) selection.set("target", "browser");
+  if (browser?.preferOriginal) selection.set("original", "1");
   if (audio !== null) selection.set("audio", String(audio));
   if (bitmap !== null) selection.set("bitmap", String(bitmap));
 
@@ -62,7 +65,7 @@ export const prepareCast = async (
   while (state.status === "preparing") {
     onProgress(state.percent);
     await delay(signal);
-    state = await request<CastPreparation>(`${url}/${state.key}`, signal);
+    state = await request<CastPreparation>(`${url}/${state.key}${browser ? "?target=browser" : ""}`, signal);
   }
 
   if (state.status === "failed") throw new CastApiError(state.error);

@@ -2,10 +2,13 @@ import { execFile, spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 import { promisify } from "node:util";
 
-import type { CastSubtitle, CastTrack } from "../Definitions/Cast.js";
+import type { CastSubtitle, CastTrack, CastTracks } from "../Definitions/Cast.js";
+
+import { readFileMp4TrackNames } from "./Mp4TrackNames.js";
 
 interface ProbeStream {
   index: number;
+  id?: string;
   codec_type: string;
   codec_name?: string;
   profile?: string;
@@ -15,13 +18,19 @@ interface ProbeStream {
   height?: number;
   channels?: number;
   avg_frame_rate?: string;
-  disposition?: { default?: number; attached_pic?: number };
-  tags?: { language?: string; title?: string };
+  disposition?: {
+    default?: number;
+    attached_pic?: number;
+    original?: number;
+    forced?: number;
+    hearing_impaired?: number;
+  };
+  tags?: { language?: string; title?: string; name?: string };
 }
 
 interface ProbeResult {
   streams?: ProbeStream[];
-  format?: { format_name?: string; duration?: string };
+  format?: { format_name?: string; duration?: string; tags?: { name?: string } };
 }
 
 const TEXT_SUBTITLES = new Set(["subrip", "ass", "ssa", "webvtt", "mov_text", "text"]);
@@ -38,28 +47,44 @@ export const castInputArguments = (path: string, extension: string) => [
   path,
 ];
 
-const toTrack = (stream: ProbeStream): CastTrack => ({
+const toTrack = (stream: ProbeStream, trackNames?: Map<number, string>): CastTrack => ({
   id: stream.index,
   language: stream.tags?.language?.trim() || null,
-  title: stream.tags?.title?.trim() || null,
+  title:
+    stream.tags?.title?.trim() || stream.tags?.name?.trim() || trackNames?.get(Number(stream.id)) || null,
   isDefault: stream.disposition?.default === 1,
+  isOriginal: stream.disposition?.original === 1,
+  isForced: stream.disposition?.forced === 1,
+  isHearingImpaired: stream.disposition?.hearing_impaired === 1,
 });
 
-const toSubtitle = (stream: ProbeStream): CastSubtitle => {
+const toSubtitle = (stream: ProbeStream, trackNames?: Map<number, string>): CastSubtitle => {
   const codec = stream.codec_name ?? "";
   const mode = TEXT_SUBTITLES.has(codec) ? "text" : BITMAP_SUBTITLES.has(codec) ? "bitmap" : "unsupported";
 
-  return { ...toTrack(stream), mode };
+  return { ...toTrack(stream, trackNames), mode };
 };
 
-export const inspectCastMedia = async (path: string, extension: string, signal: AbortSignal) => {
+export const inspectCastMedia = async (
+  path: string,
+  extension: string,
+  signal: AbortSignal,
+  input = castInputArguments(path, extension),
+  loadMp4TrackNames = () => readFileMp4TrackNames(path, signal)
+) => {
+  const metadata = extension === "mp4" ? ["-export_all", "1"] : [];
   const { stdout } = await runProbe(
     "ffprobe",
-    ["-v", "error", "-show_streams", "-show_format", "-of", "json", ...castInputArguments(path, extension)],
+    ["-v", "error", "-show_streams", "-show_format", "-of", "json", ...metadata, ...input],
     { signal, timeout: 15_000, maxBuffer: 2 * 1024 * 1024 }
   );
   const probe = JSON.parse(stdout) as ProbeResult;
   const streams = probe.streams ?? [];
+  // Older FFmpeg versions export the last track name as a file-level tag.
+  const trackNames =
+    extension === "mp4" && probe.format?.tags?.name
+      ? await loadMp4TrackNames().catch(() => undefined)
+      : undefined;
   const videoStreams = streams.filter(
     (stream) => stream.codec_type === "video" && stream.disposition?.attached_pic !== 1
   );
@@ -68,7 +93,9 @@ export const inspectCastMedia = async (path: string, extension: string, signal: 
   if (!video?.width || !video.height) throw new Error("Video stream not found");
 
   const audio = streams.filter((stream) => stream.codec_type === "audio");
-  const subtitles = streams.filter((stream) => stream.codec_type === "subtitle").map(toSubtitle);
+  const subtitles = streams
+    .filter((stream) => stream.codec_type === "subtitle")
+    .map((stream) => toSubtitle(stream, trackNames));
   const [frames, seconds] = (video.avg_frame_rate ?? "").split("/").map(Number);
   const frameRate = frames / seconds;
   const limit = video.width <= 1280 && video.height <= 720 ? 60 : 30;
@@ -92,13 +119,21 @@ export const inspectCastMedia = async (path: string, extension: string, signal: 
     isMp4: extension === "mp4" && Boolean(probe.format?.format_name?.split(",").includes("mp4")),
     singleVideo: videoStreams.length === 1,
     audio: audio.map((stream) => ({
-      ...toTrack(stream),
+      ...toTrack(stream, trackNames),
       canCopy:
         stream.codec_name === "aac" && stream.profile === "LC" && [1, 2].includes(stream.channels ?? 0),
     })),
     subtitles,
   };
 };
+
+export const publicMediaTracks = ({
+  audio,
+  subtitles,
+}: Awaited<ReturnType<typeof inspectCastMedia>>): CastTracks => ({
+  audio: audio.map(({ canCopy: _canCopy, ...track }) => track),
+  subtitles,
+});
 
 export const runCastFfmpeg = (args: string[], signal: AbortSignal, onTime?: (seconds: number) => void) =>
   new Promise<void>((resolve, reject) => {
@@ -142,19 +177,11 @@ export const castVideoArguments = (
   if (copyVideo) {
     args.push("-map", `0:${media.videoId}`, "-c:v", "copy");
   } else {
-    const scale =
-      "scale='min(1920,iw)':'min(1080,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2";
-    const filters = media.frameRate > 30 || !media.frameRate ? `${scale},fps=30` : scale;
-    const input =
-      bitmapId === null
-        ? `[0:${media.videoId}]`
-        : `[0:${media.videoId}][0:${bitmapId}]overlay=eof_action=pass,`;
-
     args.push(
       "-filter_complex",
-      `${input}${filters}[castvideo]`,
+      mediaVideoFilter(media.videoId, bitmapId, media.frameRate > 30 || !media.frameRate ? 30 : undefined),
       "-map",
-      "[castvideo]",
+      "[video]",
       "-c:v",
       "libx264",
       "-preset",
@@ -178,4 +205,14 @@ export const castVideoArguments = (
   }
 
   return [...args, "-map_chapters", "-1", "-sn", "-movflags", "+faststart", target];
+};
+
+export const mediaVideoFilter = (videoId: number, bitmapId: number | null, frameRate?: number) => {
+  const scale =
+    "scale='min(1920,iw)':'min(1080,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2";
+  const filters = frameRate === undefined ? scale : `${scale},fps=${frameRate}`;
+  const input =
+    bitmapId === null ? `[0:${videoId}]` : `[0:${videoId}][0:${bitmapId}]overlay=eof_action=pass,`;
+
+  return `${input}${filters}[video]`;
 };

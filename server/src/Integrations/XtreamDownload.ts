@@ -6,6 +6,8 @@ import { pipeline } from "node:stream/promises";
 
 import type { XtreamSource } from "../Definitions/IptvCatalog.js";
 
+import { hasXtreamMediaBody, xtreamMediaUrl } from "./XtreamMedia.js";
+
 const IDLE_TIMEOUT_MS = 30_000;
 const PROGRESS_INTERVAL_MS = 1_000;
 
@@ -30,10 +32,7 @@ export const downloadXtreamFile = async ({
   onProgress,
   onPublish,
 }: TransferOptions): Promise<number> => {
-  const directory = kind === "movie" ? "movie" : "series";
-  const username = encodeURIComponent(source.username);
-  const password = encodeURIComponent(source.password);
-  const url = new URL(`${directory}/${username}/${password}/${itemId}.${extension}`, source.url);
+  const url = xtreamMediaUrl(source, kind, itemId, extension);
   const partialPath = `${path}.part`;
   const idle = new AbortController();
   const timeout = setTimeout(() => idle.abort(), IDLE_TIMEOUT_MS);
@@ -46,13 +45,7 @@ export const downloadXtreamFile = async ({
       headers: { "accept-encoding": "identity" },
       signal: transferSignal,
     });
-    const contentType = response.headers.get("content-type") ?? "";
-
-    if (
-      response.status !== 200 ||
-      !response.body ||
-      /^(text\/|application\/(?:json\b|xml\b))|mpegurl/i.test(contentType)
-    ) {
+    if (response.status !== 200 || !hasXtreamMediaBody(response)) {
       await response.body?.cancel();
       throw new Error("Xtream did not return a media file.");
     }
